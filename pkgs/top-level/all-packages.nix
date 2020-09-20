@@ -38814,6 +38814,8 @@ with pkgs;
 
   thermald = callPackage ../tools/system/thermald { };
 
+  throttle = callPackage ../tools/misc/throttle { };
+
   throttled = callPackage ../tools/system/throttled { };
 
   thinkfan = callPackage ../tools/system/thinkfan { };
