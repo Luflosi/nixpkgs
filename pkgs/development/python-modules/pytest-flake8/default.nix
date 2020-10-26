@@ -4,6 +4,7 @@
 , pythonOlder
 , fetchPypi
 , flake8
+, pytest
 , pytestCheckHook
 }:
 
@@ -31,11 +32,14 @@ buildPythonPackage rec {
 
   propagatedBuildInputs = [
     flake8
+    pytest
   ];
 
   checkInputs = [
     pytestCheckHook
   ];
+
+  doCheck = false;
 
   meta = {
     description = "py.test plugin for efficiently checking PEP8 compliance";

@@ -1,0 +1,14 @@
+diff --git a/tests/test_backends.py b/tests/test_backends.py
+index 2ff39b9..62d60e0 100644
+--- a/tests/test_backends.py
++++ b/tests/test_backends.py
+@@ -20,8 +20,7 @@ def test_local():
+ 
+ def test_https():
+     assert get_web_archive_index(
+-        'https://raw.githubusercontent.com/oduwsdl/ipwb/master/samples/' +
+-        'indexes/salam-home.cdxj'
++        '@web_archive_index@'
+     ).startswith('!context ["https://tools.ietf.org/html/rfc7089"]')
+ 
+ 

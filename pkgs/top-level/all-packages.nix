@@ -8332,6 +8332,8 @@ with pkgs;
 
   ipv6calc = callPackage ../tools/networking/ipv6calc {};
 
+  ipwb = python3Packages.callPackage ../applications/misc/ipwb { };
+
   ipxe = callPackage ../tools/misc/ipxe { };
 
   irker = callPackage ../servers/irker { };
