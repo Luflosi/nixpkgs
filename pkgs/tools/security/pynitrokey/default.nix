@@ -4,29 +4,29 @@ with python3Packages;
 
 buildPythonApplication rec {
   pname = "pynitrokey";
-  version = "0.4.9";
+  version = "0.4.18";
   format = "flit";
 
   src = fetchPypi {
     inherit pname version;
-    sha256 = "sha256-mhH6mVgLRX87PSGTFkj1TE75jU1lwcaRZWbC67T+vWo=";
+    sha256 = "sha256-PrrMs1e85WVIcgPGrfYussigi5JHvIBDjyEkL4YXzEo=";
   };
 
   propagatedBuildInputs = [
+    cbor
+    cffi
     click
     cryptography
     ecdsa
     fido2
     intelhex
-    pyserial
+    nkdfu
+    python-dateutil
     pyusb
     requests
-    pygments
-    python-dateutil
+    spsdk
+    tqdm
     urllib3
-    cffi
-    cbor
-    nkdfu
   ];
 
   # no tests
@@ -38,7 +38,7 @@ buildPythonApplication rec {
     description = "Python client for Nitrokey devices";
     homepage = "https://github.com/Nitrokey/pynitrokey";
     license = with licenses; [ asl20 mit ];
-    maintainers = with maintainers; [ frogamic ];
+    maintainers = with maintainers; [ frogamic Luflosi ];
     mainProgram = "nitropy";
   };
 }

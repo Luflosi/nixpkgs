@@ -7270,6 +7270,10 @@ in {
 
   pyobihai = callPackage ../development/python-modules/pyobihai { };
 
+  pyOCD = callPackage ../development/python-modules/pyOCD { };
+
+  pyocd-pemicro = callPackage ../development/python-modules/pyocd-pemicro { };
+
   pyocr = callPackage ../development/python-modules/pyocr {
     tesseract = pkgs.tesseract4;
   };
@@ -7344,6 +7348,8 @@ in {
   pypdf3 = callPackage ../development/python-modules/pypdf3 { };
 
   pypeg2 = callPackage ../development/python-modules/pypeg2 { };
+
+  pypemicro = callPackage ../development/python-modules/pypemicro { };
 
   pyperclip = callPackage ../development/python-modules/pyperclip { };
 
@@ -9425,6 +9431,8 @@ in {
   splinter = callPackage ../development/python-modules/splinter { };
 
   spotipy = callPackage ../development/python-modules/spotipy { };
+
+  spsdk = callPackage ../development/python-modules/spsdk { };
 
   spur = callPackage ../development/python-modules/spur { };
 
