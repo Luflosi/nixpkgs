@@ -3753,6 +3753,8 @@ with pkgs;
 
   xmousepasteblock = callPackage ../tools/X11/xmousepasteblock { };
 
+  marble-marcher = callPackage ../games/marble-marcher { } ;
+
   mcrypt = callPackage ../tools/misc/mcrypt { };
 
   mongoaudit = callPackage ../tools/security/mongoaudit { };
@@ -15767,7 +15769,9 @@ with pkgs;
 
   ansi2html = with python3.pkgs; toPythonApplication ansi2html;
 
-  anttweakbar = callPackage ../development/libraries/AntTweakBar { };
+  anttweakbar = callPackage ../development/libraries/AntTweakBar {
+    inherit (darwin.apple_sdk.frameworks) AppKit Foundation OpenGL GLUT;
+  };
 
   appstream = callPackage ../development/libraries/appstream { };
 
