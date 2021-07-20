@@ -4,7 +4,7 @@ let
   inherit (autoprefixer) packageName version;
 in
 
-runCommand "${packageName}-tests" { meta.timeout = 60; }
+runCommand "${packageName}-simple-tests" { meta.timeout = 60; }
   ''
     # get version of installed program and compare with package version
     claimed_version="$(${autoprefixer}/bin/autoprefixer --version | awk '{print $2}')"
@@ -16,9 +16,6 @@ runCommand "${packageName}-tests" { meta.timeout = 60; }
     # run dummy commands
     ${autoprefixer}/bin/autoprefixer --help > /dev/null
     ${autoprefixer}/bin/autoprefixer --info > /dev/null
-
-    # Testing the actual functionality is done in the test for postcss
-    # because autoprefixer is a postcss plugin
 
     # needed for Nix to register the command as successful
     touch $out

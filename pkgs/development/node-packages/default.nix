@@ -21,7 +21,12 @@ let
           --prefix NODE_PATH : ${self.postcss}/lib/node_modules
       '';
       passthru.tests = {
-        simple-execution = pkgs.callPackage ./package-tests/autoprefixer.nix { inherit (self) autoprefixer; };
+        simple-execution = pkgs.callPackage ./package-tests/autoprefixer/simple.nix {
+          inherit (self) autoprefixer;
+        };
+        autoprefixer = pkgs.callPackage ./package-tests/autoprefixer/css.nix {
+          inherit (self) autoprefixer postcss-cli;
+        };
       };
     };
 
@@ -292,6 +297,9 @@ let
       passthru.tests = {
         simple-execution = pkgs.callPackage ./package-tests/postcss-cli.nix {
           inherit (self) postcss-cli;
+        };
+        autoprefixer = pkgs.callPackage ./package-tests/autoprefixer/css.nix {
+          inherit (self) autoprefixer postcss-cli;
         };
       };
       meta.mainProgram = "postcss";
