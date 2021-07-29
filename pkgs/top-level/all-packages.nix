@@ -1423,6 +1423,8 @@ in
 
   go-cve-search = callPackage ../tools/security/go-cve-search { };
 
+  go-sleep = callPackage ../tools/misc/go-sleep { };
+
   chkcrontab = callPackage ../tools/admin/chkcrontab { };
 
   claws = callPackage ../tools/misc/claws { };
@@ -8119,6 +8121,8 @@ in
   polipo = callPackage ../servers/polipo { };
 
   polkit_gnome = callPackage ../tools/security/polkit-gnome { };
+
+  poll-endpoint = callPackage ../tools/misc/poll-endpoint { };
 
   poly2tri-c = callPackage ../development/libraries/poly2tri-c { };
 
