@@ -111,21 +111,27 @@ in
         "d '${cfg.dataDir}' - boinc boinc - -"
       ];
 
+      systemd.packages = [ cfg.package ];
+
       systemd.services.boinc = {
         description = "BOINC Client";
-        after = ["network.target"];
-        wantedBy = ["multi-user.target"];
-        script = ''
-          ${fhsEnvExecutable} --dir ${cfg.dataDir} ${allowRemoteGuiRpcFlag}
-        '';
         serviceConfig = {
-          User = "boinc";
-          Nice = 10;
+          ExecStart = [ "" "${fhsEnvExecutable} --dir ${cfg.dataDir} ${allowRemoteGuiRpcFlag}" ];
+          NoNewPrivileges = true;
+          ProtectKernelModules = true;
+          ProtectKernelTunables = true;
+          RestrictRealtime = true;
+          RestrictAddressFamilies = [ "AF_INET" "AF_INET6" "AF_UNIX" ];
+          #RestrictNamespaces = true; # This breaks the FHS user env
+          PrivateUsers = true;
+          CapabilityBoundingSet = [ "" ];
+          MemoryDenyWriteExecute = true;
+          PrivateTmp = true;  #Block X11 idle detection
         };
       };
     };
 
     meta = {
-      maintainers = with lib.maintainers; [kierdavis];
+      maintainers = with lib.maintainers; [ kierdavis Luflosi ];
     };
   }
