@@ -1,37 +1,35 @@
-{ mkDerivation, lib, fetchFromGitHub, fetchpatch, cmake, pkg-config
-, qtbase, qtmultimedia, qtsvg, qttools, krdc
+{ mkDerivation, lib, fetchFromGitHub, cmake, pkg-config
+, qtbase, qtmultimedia, qtsvg, qttools
 , libvncserver, libvirt, pcre, pixman, qtermwidget, spice-gtk, spice-protocol
 , libselinux, libsepol, util-linux
 }:
 
 mkDerivation rec {
   pname = "virt-manager-qt";
-  version = "0.72.97";
+  version = "0.72.98";
 
   src = fetchFromGitHub {
     owner  = "F1ash";
     repo   = "qt-virt-manager";
     rev    = version;
-    sha256 = "0b2bx7ah35glcsiv186sc9cqdrkhg1vs9jz036k9byk61np0cb1i";
+    sha256 = "sha256-R1W2+eJvfoDZAhSqRhVXQ/FJt4hjDLGG5G2vb8uCRA8=";
   };
 
   cmakeFlags = [
     "-DBUILD_QT_VERSION=5"
     "-DQTERMWIDGET_INCLUDE_DIRS=${qtermwidget}/include/qtermwidget5"
-  ];
-
-  patches = [
-    (fetchpatch {
-      # drop with next update
-      url = "https://github.com/F1ash/qt-virt-manager/commit/0d338b037ef58c376d468c1cd4521a34ea181edd.patch";
-      sha256 = "1wjqyc5wsnxfwwjzgqjr9hcqhd867amwhjd712qyvpvz8x7p2s24";
-    })
+    "-DWITH_LIBCACARD=0"
+    "-DBUILD_TYPE=Release"
+    "-DUSE_SPICE_AUDIO=1"
+    "-DQT5_LIB_PATH=${qtbase}/${qtbase.qtPluginPrefix}"
+    #"-DVNC_LIB_PATH=${libvnc}"
+    #"-DSPICE_LIB_PATH=${spice-protocol}"
   ];
 
   buildInputs = [
-    qtbase qtmultimedia qtsvg krdc
+    qtbase qtmultimedia qtsvg
     libvirt libvncserver pcre pixman qtermwidget spice-gtk spice-protocol
-    libselinux libsepol util-linux
+    util-linux
   ];
 
   nativeBuildInputs = [ cmake pkg-config qttools ];

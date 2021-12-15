@@ -1,4 +1,5 @@
 { lib
+, stdenv
 , mkDerivation
 , fetchFromGitHub
 , cmake
@@ -6,6 +7,7 @@
 , qttools
 , lxqt-build-tools
 , lxqtUpdateScript
+, utmp
 }:
 
 mkDerivation rec {
@@ -27,6 +29,7 @@ mkDerivation rec {
   buildInputs = [
     qtbase
     qttools
+    utmp
   ];
 
   passthru.updateScript = lxqtUpdateScript { inherit pname version src; };

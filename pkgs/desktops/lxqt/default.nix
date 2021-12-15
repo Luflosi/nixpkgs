@@ -34,7 +34,9 @@ let
     lxqt-sudo = callPackage ./lxqt-sudo {};
     lxqt-themes = callPackage ./lxqt-themes {};
     pavucontrol-qt = libsForQt5.callPackage ./pavucontrol-qt {};
-    qtermwidget = callPackage ./qtermwidget {};
+    qtermwidget = callPackage ./qtermwidget {
+      inherit (pkgs.darwin.apple_sdk.libs) utmp;
+    };
 
     ### CORE 2
     lxqt-panel = callPackage ./lxqt-panel {};

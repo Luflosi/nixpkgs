@@ -27,10 +27,10 @@
 , polkit
 , python3
 , spice-protocol
-, usbredir
 , usbutils
 , vala
 , zlib
+, glib
 , withPolkit ? true
 }:
 
@@ -98,24 +98,36 @@ stdenv.mkDerivation rec {
     gtk3
     json-glib
     libcacard
-    libdrm
     libjpeg_turbo
     libopus
     libusb1
     lz4
     openssl
-    phodav
     pixman
     spice-protocol
-    usbredir
     zlib
-  ] ++ lib.optionals withPolkit [ polkit acl usbutils ] ;
+    glib
+  ] ++ lib.optionals withPolkit [ ] ;
+
+  #configureFlags = [
+  #  "--disable-dependency-tracking"
+  #  "--disable-silent-rules"
+  #  "--with-gtk=no"
+  #  "--enable-vala=no"
+  #  "--with-audio=no"
+  #  "--disable-opus"
+  #  "--with-coroutine=gthread"
+  #];
 
   PKG_CONFIG_POLKIT_GOBJECT_1_POLICYDIR = "${placeholder "out"}/share/polkit-1/actions";
+  NIX_CFLAGS_COMPILE = "-Wno-error";
 
   mesonFlags = [
     "-Dcelt051=disabled"
     "-Dpulse=disabled" # is deprecated upstream
+    "-Dwebdav=disabled"
+    "-Dpolkit=disabled"
+    "-Dusbredir=disabled"
   ];
 
   meta = with lib; {
