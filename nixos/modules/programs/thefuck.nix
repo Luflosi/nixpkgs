@@ -6,12 +6,12 @@ let
   prg = config.programs;
   cfg = prg.thefuck;
 
-  bashAndZshInitScript = ''
-    eval $(${pkgs.thefuck}/bin/thefuck --alias ${cfg.alias})
+  tfAlias = shell: pkgs.runCommand "initScript-${shell}" { } ''
+    export TF_SHELL='${shell}'
+    export HOME="$TMPDIR"
+    ${pkgs.thefuck}/bin/thefuck --alias '${cfg.alias}' > "$out"
   '';
-  fishInitScript = ''
-    ${pkgs.thefuck}/bin/thefuck --alias ${cfg.alias} | source
-  '';
+  tfAliasStr = shell: builtins.readFile (tfAlias shell);
 in
   {
     options = {
@@ -33,8 +33,8 @@ in
     config = mkIf cfg.enable {
       environment.systemPackages = with pkgs; [ thefuck ];
 
-      programs.bash.interactiveShellInit = bashAndZshInitScript;
-      programs.zsh.interactiveShellInit = mkIf prg.zsh.enable bashAndZshInitScript;
-      programs.fish.interactiveShellInit = mkIf prg.fish.enable fishInitScript;
+      programs.bash.interactiveShellInit = tfAliasStr "bash";
+      programs.zsh.interactiveShellInit = mkIf prg.zsh.enable (tfAliasStr "zsh");
+      programs.fish.interactiveShellInit = mkIf prg.fish.enable (tfAliasStr "fish");
     };
   }
