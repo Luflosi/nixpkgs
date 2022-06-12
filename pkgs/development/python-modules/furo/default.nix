@@ -1,33 +1,29 @@
 { lib
 , buildPythonPackage
 , pythonOlder
-, fetchPypi
+, fetchFromGitHub
 , pythonRelaxDepsHook
 , sphinx
 , beautifulsoup4
 , sphinx-basic-ng
+, nodePackages
 }:
 
 buildPythonPackage rec {
   pname = "furo";
-  version = "2023.9.10";
-  format = "wheel";
+  version = "2023.09.10";
+  format = "flit";
+  disable = pythonOlder "3.7";
 
-  disabled = pythonOlder "3.8";
-
-  src = fetchPypi {
-    inherit pname version format;
-    dist = "py3";
-    python = "py3";
-    hash = "sha256-UTCSU4U33FxZZpHaBuPDcHFOyZvEOGgO3B3r/7c+W/w=";
+  src = fetchFromGitHub {
+    owner = "pradyunsg";
+    repo = "furo";
+    rev = version;
+    hash = "";
   };
 
   nativeBuildInputs = [
-    pythonRelaxDepsHook
-  ];
-
-  pythonRelaxDeps = [
-    "sphinx"
+    nodePackages.webpack-cli
   ];
 
   propagatedBuildInputs = [
@@ -35,6 +31,15 @@ buildPythonPackage rec {
     beautifulsoup4
     sphinx-basic-ng
   ];
+
+  preBuild = ''
+    mkdir node_modules
+    ln -s '${nodePackages.css-loader}/lib/node_modules/css-loader' 'node_modules/css-loader'
+    ln -s '${nodePackages.postcss-loader}/lib/node_modules/postcss-loader' 'node_modules/postcss-loader'
+    ln -s '${nodePackages.sass-loader}/lib/node_modules/sass-loader' 'node_modules/sass-loader'
+    ln -s '${nodePackages."normalize.css"}/lib/node_modules/normalize.css' 'node_modules/normalize.css'
+    webpack-cli
+  '';
 
   installCheckPhase = ''
     # furo was built incorrectly if this directory is empty

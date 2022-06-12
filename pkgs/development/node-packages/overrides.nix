@@ -250,6 +250,26 @@ final: prev: {
     };
   });
 
+  /*sass-loader = prev.sass-loader.override (oldAttrs: {
+    postInstall = ''
+      ln -s '${final.sass}/lib/node_modules/sass' "$out/lib/node_modules/sass"
+    '';
+    meta = oldAttrs.meta // { maintainers = with lib.maintainers; [ Luflosi ]; };
+  });
+
+  webpack-cli = prev.webpack-cli.override (oldAttrs: {
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    postInstall = ''
+      wrapProgram "$out/bin/webpack-cli" \
+        --prefix NODE_PATH : ${final.mini-css-extract-plugin}/lib/node_modules \
+        --prefix NODE_PATH : ${final.css-minimizer-webpack-plugin}/lib/node_modules \
+        --prefix NODE_PATH : ${final.postcss}/lib/node_modules \
+        --prefix NODE_PATH : ${final.autoprefixer}/lib/node_modules
+      ln -s '${final.webpack}/lib/node_modules/webpack' "$out/lib/node_modules/webpack"
+    '';
+    meta = oldAttrs.meta // { maintainers = with lib.maintainers; [ Luflosi ]; };
+  });*/
+
   # To update prisma, please first update prisma-engines to the latest
   # version. Then change the correct hash to this package. The PR should hold
   # two commits: one for the engines and the other one for the node package.
