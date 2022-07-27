@@ -121,7 +121,7 @@ in
       autoMigrate = mkOption {
         type = types.bool;
         default = true;
-        description = lib.mdDoc "Whether Kubo should try to run the fs-repo-migration at startup.";
+        description = lib.mdDoc "Whether Kubo should try to run {command}`ipfs repo migrate` at startup.";
       };
 
       ipfsMountDir = mkOption {
@@ -260,9 +260,6 @@ in
         createHome = false;
         uid = config.ids.uids.ipfs;
         description = "IPFS daemon user";
-        packages = [
-          pkgs.kubo-migrator
-        ];
       };
     };
 
@@ -289,7 +286,7 @@ in
     };
 
     systemd.services.ipfs = {
-      path = [ "/run/wrappers" cfg.package ];
+      path = [ "/run/wrappers" cfg.package pkgs.kubo-migrator-all-fs-repo-migrations ];
       environment.IPFS_PATH = cfg.dataDir;
 
       preStart = ''
@@ -298,9 +295,7 @@ in
         else
           # After an unclean shutdown this file may exist which will cause the config command to attempt to talk to the daemon. This will hang forever if systemd is holding our sockets open.
           rm -vf "$IPFS_PATH/api"
-      '' + optionalString cfg.autoMigrate ''
-        ${pkgs.kubo-migrator}/bin/fs-repo-migrations -to '${cfg.package.repoVersion}' -y
-      '' + ''
+          ${optionalString cfg.autoMigrate "ipfs repo migrate"}
         fi
         ipfs --offline config show |
           ${pkgs.jq}/bin/jq -s '.[0].Pinning as $Pinning | .[0].Identity as $Identity | .[1] + {$Identity,$Pinning}' - '${configFile}' |

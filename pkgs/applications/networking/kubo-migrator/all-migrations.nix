@@ -6,8 +6,8 @@
 }:
 
 # This package contains all the individual migrations in the bin directory.
-# This is used by fs-repo-migrations and could also be used by Kubo itself
-# when starting it like this: ipfs daemon --migrate
+# This is used by fs-repo-migrations and is also used by Kubo itself
+# when executing ipfs repo migrate
 
 let
   fs-repo-common = pname: version: buildGoModule {
