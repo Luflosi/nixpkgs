@@ -734,6 +734,8 @@ in {
       gid = config.ids.gids.matrix-synapse;
     };
 
+    systemd.packages = [ cfg.package ];
+
     systemd.services.matrix-synapse = {
       description = "Synapse Matrix homeserver";
       after = [ "network.target" ] ++ optional hasLocalPostgresDB "postgresql.service";
@@ -750,49 +752,22 @@ in {
         LD_PRELOAD = "${pkgs.jemalloc}/lib/libjemalloc.so";
       };
       serviceConfig = {
-        Type = "notify";
         User = "matrix-synapse";
         Group = "matrix-synapse";
+        RuntimeDirectory = "";
+        StateDirectory = "";
         WorkingDirectory = cfg.dataDir;
         ExecStartPre = [ ("+" + (pkgs.writeShellScript "matrix-synapse-fix-permissions" ''
           chown matrix-synapse:matrix-synapse ${cfg.settings.signing_key_path}
           chmod 0600 ${cfg.settings.signing_key_path}
         '')) ];
-        ExecStart = ''
+        ExecStart = ["" ''
           ${cfg.package}/bin/synapse_homeserver \
             ${ concatMapStringsSep "\n  " (x: "--config-path ${x} \\") ([ configFile ] ++ cfg.extraConfigFiles) }
             --keys-directory ${cfg.dataDir}
-        '';
-        ExecReload = "${pkgs.util-linux}/bin/kill -HUP $MAINPID";
-        Restart = "on-failure";
+        ''];
         UMask = "0077";
-
-        # Security Hardening
-        # Refer to systemd.exec(5) for option descriptions.
-        CapabilityBoundingSet = [ "" ];
-        LockPersonality = true;
-        NoNewPrivileges = true;
-        PrivateDevices = true;
-        PrivateTmp = true;
-        PrivateUsers = true;
-        ProcSubset = "pid";
-        ProtectClock = true;
-        ProtectControlGroups = true;
-        ProtectHome = true;
-        ProtectHostname = true;
-        ProtectKernelLogs = true;
-        ProtectKernelModules = true;
-        ProtectKernelTunables = true;
-        ProtectProc = "invisible";
-        ProtectSystem = "strict";
         ReadWritePaths = [ cfg.dataDir ];
-        RemoveIPC = true;
-        RestrictAddressFamilies = [ "AF_INET" "AF_INET6" "AF_UNIX" ];
-        RestrictNamespaces = true;
-        RestrictRealtime = true;
-        RestrictSUIDSGID = true;
-        SystemCallArchitectures = "native";
-        SystemCallFilter = [ "@system-service" "~@resources" "~@privileged" ];
       };
     };
 

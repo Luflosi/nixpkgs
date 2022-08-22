@@ -32,6 +32,9 @@ buildPythonApplication rec {
     # Remove setuptools_rust from runtime dependencies
     # https://github.com/matrix-org/synapse/blob/v1.69.0/pyproject.toml#L177-L185
     sed -i '/^setuptools_rust =/d' pyproject.toml
+
+    substituteInPlace contrib/systemd/matrix-synapse.service --replace \
+      '/bin/kill' '${pkgs.coreutils}/bin/kill'
   '';
 
   nativeBuildInputs = [
@@ -84,6 +87,11 @@ buildPythonApplication rec {
     ++ lib.optionals enableRedis [ hiredis txredisapi ];
 
   nativeCheckInputs = [ mock parameterized openssl ];
+
+  postInstall = ''
+    install --mode=444 -D 'contrib/systemd/matrix-synapse.service' "$out/etc/systemd/system/matrix-synapse.service"
+    install --mode=444 -D 'contrib/systemd/override-hardened.conf' "$out/etc/systemd/system/matrix-synapse.service.d/override-hardened.conf"
+  '';
 
   doCheck = !stdenv.isDarwin;
 
