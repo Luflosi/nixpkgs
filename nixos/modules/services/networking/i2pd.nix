@@ -6,7 +6,8 @@ let
 
   cfg = config.services.i2pd;
 
-  homeDir = "/var/lib/i2pd";
+  stateDir = "/var/lib/i2pd";
+  runDir = "/run/i2pd";
 
   strOpt = k: v: k + " = " + v;
   boolOpt = k: v: k + " = " + boolToString v;
@@ -683,7 +684,7 @@ in
     users.users.i2pd = {
       group = "i2pd";
       description = "I2Pd User";
-      home = homeDir;
+      home = stateDir;
       createHome = true;
       uid = config.ids.uids.i2pd;
     };
@@ -697,9 +698,44 @@ in
       serviceConfig =
       {
         User = "i2pd";
-        WorkingDirectory = homeDir;
+        Group = "i2pd";
+        WorkingDirectory = stateDir;
         Restart = "on-abort";
         ExecStart = "${cfg.package}/bin/i2pd ${i2pdFlags}";
+
+        StateDirectory = "i2pd";
+        RootDirectory = runDir + "/root";
+        RootDirectoryStartOnly = true;
+        UMask = "0066";
+        CapabilityBoundingSet = [""]; # TODO: handle binding to priviledged port like tor?
+        RestrictNamespaces = true;
+
+        # Hardening options from ArchLinux
+        # See https://github.com/PurpleI2P/i2pd/issues/810 for progress on upstreaming
+        PrivateTmp = true;
+        ProtectSystem = "strict";
+        ProtectHome = true;
+        PrivateDevices = true;
+        ProtectKernelTunables = true;
+        ProtectControlGroups = true;
+        NoNewPrivileges = true;
+        MemoryDenyWriteExecute = true;
+        LockPersonality = true;
+        SystemCallFilter = [ "@system-service" "~@resources" "~@privileged" ];
+        RestrictAddressFamilies = [ "AF_UNIX" "AF_INET" "AF_INET6" "AF_NETLINK" ];
+        ProtectHostname = true;
+        ProtectClock = true;
+        ProtectKernelLogs = true;
+        ProtectKernelModules = true;
+        ProtectProc = "invisible";
+        ProcSubset = "pid";
+        PrivateMounts = true;
+        PrivateUsers = true;
+        ReadWritePaths = stateDir;
+        RemoveIPC = true;
+        RestrictRealtime = true;
+        RestrictSUIDSGID = true;
+        SystemCallArchitectures = "native";
       };
     };
   };
