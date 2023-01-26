@@ -84,13 +84,13 @@
 }:
 
 let
-  version = "1.6.0";
+  version = "1.6.1";
 
   src = fetchFromGitHub {
     owner = "HandBrake";
     repo = "HandBrake";
     rev = version;
-    hash = "sha256-imDEIzKcmA45g7JnwPqCezcN8ZRSrfB4S+DMfdL3Qtc=";
+    hash = "sha256-0MJ1inMNA6s8l2S0wnpM2c7FxOoOHxs9u4E/rgKfjJo=";
   };
 
   # Handbrake maintains a set of ffmpeg patches. In particular, these
