@@ -1,0 +1,81 @@
+diff --git a/Sources/Audio/AL/al.h b/Sources/Audio/AL/al.h
+index e04e6fb5..e5911298 100644
+--- a/Sources/Audio/AL/al.h
++++ b/Sources/Audio/AL/al.h
+@@ -40,6 +40,10 @@ extern "C" {
+ #endif
+ #endif
+ 
++//#ifdef __APPLE__
++// #include <TargetConditionals.h>
++//#endif
++
+ #ifdef TARGET_OS_MAC
+ #if TARGET_OS_MAC
+ #pragma export on
+diff --git a/Sources/Audio/AL/alc.h b/Sources/Audio/AL/alc.h
+index 53b856f6..fb010d0f 100644
+--- a/Sources/Audio/AL/alc.h
++++ b/Sources/Audio/AL/alc.h
+@@ -23,12 +23,17 @@ extern "C" {
+  #endif
+ #endif
+ 
++//#ifdef __APPLE__
++// #include <TargetConditionals.h>
++//#endif
++
+ #ifdef TARGET_OS_MAC
+  #if TARGET_OS_MAC
+   #pragma export on
+  #endif
+ #endif
+ 
++
+ #ifndef ALCAPI
+  #define ALCAPI
+ #endif
+diff --git a/Sources/Audio/AL/alut.h b/Sources/Audio/AL/alut.h
+index e29ae582..4303b983 100644
+--- a/Sources/Audio/AL/alut.h
++++ b/Sources/Audio/AL/alut.h
+@@ -4,6 +4,7 @@
+ /* define platform type */
+ #if !defined(MACINTOSH_AL) && !defined(LINUX_AL) && !defined(WINDOWS_AL)
+   #ifdef __APPLE__
++    #include <TargetConditionals.h>
+     #define MACINTOSH_AL
+     #else
+     #ifdef _WIN32
+diff --git a/Sources/Core/VersionInfo.cpp b/Sources/Core/VersionInfo.cpp
+index 07a8aa82..6f8c1ec8 100644
+--- a/Sources/Core/VersionInfo.cpp
++++ b/Sources/Core/VersionInfo.cpp
+@@ -1,3 +1,7 @@
++#ifdef __APPLE__
++ #include <TargetConditionals.h>
++#endif
++
+ #if __linux__
+ 	#define OS_PLATFORM_LINUX
+ #elif TARGET_OS_MAC
+diff --git a/Sources/Gui/Main.cpp b/Sources/Gui/Main.cpp
+index 4e8df93b..5e64694b 100644
+--- a/Sources/Gui/Main.cpp
++++ b/Sources/Gui/Main.cpp
+@@ -399,14 +399,7 @@ int main(int argc, char **argv) {
+ 		std::string home = getenv("HOME");
+ 		spades::FileManager::AddFileSystem(new spades::DirectoryFileSystem("./Resources", false));
+ 
+-		// OS X application is made of Bundle, which contains its own Resources directory.
+-		{
+-			char *baseDir = SDL_GetBasePath();
+-			if (baseDir) {
+-				spades::FileManager::AddFileSystem(new spades::DirectoryFileSystem(baseDir, false));
+-				SDL_free(baseDir);
+-			}
+-		}
++		spades::FileManager::AddFileSystem(new spades::DirectoryFileSystem("@out@/share/games/openspades/Resources", false));
+ 
+ 		spades::g_userResourceDirectory = GetSDLPrefPath("OpenSpades") + "Resources";
+ 

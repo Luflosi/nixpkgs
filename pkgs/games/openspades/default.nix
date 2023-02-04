@@ -25,6 +25,7 @@ stdenv.mkDerivation rec {
   ];
 
   patches = [
+    ./test.patch
     # https://github.com/yvt/openspades/pull/793 fix Darwin build
     (fetchpatch {
       url = "https://github.com/yvt/openspades/commit/2d13704fefc475b279337e89057b117f711a35d4.diff";
@@ -49,6 +50,8 @@ stdenv.mkDerivation rec {
   postPatch = ''
     sed -i 's,^wget .*,cp $devPak "$PAK_NAME",' Resources/downloadpak.sh
     patchShebangs Resources
+    substituteInPlace Sources/Gui/Main.cpp \
+        --replace '@out@' "$out"
   '';
 
   postInstall = ''
