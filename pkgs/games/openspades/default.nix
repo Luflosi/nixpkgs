@@ -2,6 +2,7 @@
 , curl, glew , libGL, SDL2, SDL2_image, zlib, freetype, imagemagick
 , openal , opusfile, libogg
 , Cocoa, libXext
+# TODO: add parameters controlling unfree assets and ysr
 }:
 
 stdenv.mkDerivation rec {
@@ -20,9 +21,13 @@ stdenv.mkDerivation rec {
 
   buildInputs = [
     freetype SDL2 SDL2_image libGL zlib curl glew opusfile openal libogg libXext
-  ] ++ lib.optionals stdenv.hostPlatform.isDarwin [
+  ] ++ lib.optionals stdenv.isDarwin [
     Cocoa
   ];
+
+  # TODO:
+  # https://github.com/yvt/openspades/issues/424
+  # https://github.com/yvt/openspades-media for libysrspades.dylib
 
   patches = [
     ./test.patch
@@ -36,6 +41,18 @@ stdenv.mkDerivation rec {
   cmakeFlags = [
     "-DOPENSPADES_INSTALL_BINARY=bin"
   ];
+
+  postUnpack = let
+    openspades-media = fetchFromGitHub {
+      owner = "yvt";
+      repo = "openspades-media";
+      rev = "3ee16e282e21d9287f9da67c052cea39d39b2118";
+      hash = "sha256-AZ+I4Nuh4De5sCCtwU8q4Pz7XwCyytlUNu3xXwYHJv0=";
+    };
+  in lib.optionalString stdenv.isDarwin ''
+    # YSRSpades is a closed-source audio backend; macOS only
+    cp '${openspades-media}/development-packages/YSRSpades/libysrspades.dylib' 'source/'
+  '';
 
   devPak = fetchurl {
     url = "https://github.com/yvt/openspades-paks/releases/download/r${devPakVersion}/OpenSpadesDevPackage-r${devPakVersion}.zip";
@@ -63,7 +80,7 @@ stdenv.mkDerivation rec {
   meta = with lib; {
     description = "A compatible client of Ace of Spades 0.75";
     homepage    = "https://github.com/yvt/openspades/";
-    license     = licenses.gpl3;
+    license     = licenses.gpl3; # TODO
     platforms   = platforms.all;
     maintainers = with maintainers; [ abbradar azahi ];
     # never built on aarch64-linux since first introduction in nixpkgs

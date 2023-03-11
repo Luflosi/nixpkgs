@@ -66,7 +66,7 @@ stdenv.mkDerivation rec {
     cp '../other/icons/teeworlds.icns' "$out/Applications/teeworlds.app/Contents/Resources/"
     cp '../other/bundle/client/Info.plist.in' "$out/Applications/teeworlds.app/Contents/Info.plist"
     cp '../other/bundle/client/PkgInfo' "$out/Applications/teeworlds.app/Contents/"
-    ln -s "$out/bin/teeworlds" "$out/Applications/teeworlds.app/Contents/MacOS/"
+    ln -s "$out/bin/teeworlds" "$out/Applications/teeworlds.app/Contents/MacOS/teeworlds"
     ln -s "$out/share/teeworlds/data" "$out/Applications/teeworlds.app/Contents/Resources/data"
   '';
 
