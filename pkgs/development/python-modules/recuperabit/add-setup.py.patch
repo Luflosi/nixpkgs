@@ -1,0 +1,17 @@
+diff --git a/setup.py b/setup.py
+new file mode 100644
+index 0000000..30c567b
+--- /dev/null
++++ b/setup.py
+@@ -0,0 +1,11 @@
++#!/usr/bin/env python
++
++from setuptools import setup, find_packages
++
++setup(name='recuperabit',
++      version='@version@',
++      # Modules to import from other scripts:
++      packages=find_packages(),
++      # Executables
++      scripts=['scripts/recuperabit'],
++      )
