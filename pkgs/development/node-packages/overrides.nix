@@ -438,6 +438,17 @@ final: prev: {
     ];
   };
 
+  webpack-cli = super.webpack-cli.override {
+    postInstall = ''
+      ln -s '${self.webpack}/lib/node_modules/webpack' "$out/lib/node_modules/webpack"
+      ln -s '${self.mini-css-extract-plugin}/lib/node_modules/mini-css-extract-plugin' "$out/lib/node_modules/mini-css-extract-plugin"
+    '';
+    meta = {
+      mainProgram = "webpack-cli";
+      maintainers = with lib.maintainers; [ Luflosi ];
+    };
+  };
+
   webtorrent-cli = prev.webtorrent-cli.override {
     buildInputs = [ final.node-gyp-build ];
   };

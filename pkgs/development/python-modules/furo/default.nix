@@ -2,6 +2,7 @@
 , buildPythonPackage
 , pythonOlder
 , fetchFromGitHub
+#, webpack-cli
 , pythonRelaxDepsHook
 , sphinx
 , beautifulsoup4
@@ -24,6 +25,12 @@ buildPythonPackage rec {
 
   nativeBuildInputs = [
     nodePackages.webpack-cli
+    sphinx
+    beautifulsoup4
+  ];
+
+  pythonRelaxDeps = [
+    "sphinx"
   ];
 
   propagatedBuildInputs = [
