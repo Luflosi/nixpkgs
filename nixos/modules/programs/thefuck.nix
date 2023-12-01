@@ -37,4 +37,8 @@ in
       programs.zsh.interactiveShellInit = mkIf prg.zsh.enable (tfAliasStr "zsh");
       programs.fish.interactiveShellInit = mkIf prg.fish.enable (tfAliasStr "fish");
     };
+
+    meta = {
+      maintainers = with lib.maintainers; [ Luflosi ];
+    };
   }
