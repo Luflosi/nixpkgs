@@ -32,8 +32,6 @@
       double_puppet_server_map = {};
       login_shared_secret_map = {};
       command_prefix = "!wa";
-      permissions."*" = "relay";
-      relay.enabled = true;
     };
     logging = {
       min_level = "info";
@@ -145,6 +143,7 @@ in {
           -i '${settingsFileUnsubstituted}'
         umask $old_umask
 
+        umask TODO
         # generate the appservice's registration file if absent
         if [ ! -f '${registrationFile}' ]; then
           ${pkgs.mautrix-whatsapp}/bin/mautrix-whatsapp \
@@ -152,7 +151,7 @@ in {
             --config='${settingsFile}' \
             --registration='${registrationFile}'
         fi
-        chmod 640 ${registrationFile}
+        umask $old_umask
 
         umask 0177
         ${pkgs.yq}/bin/yq -s '.[0].appservice.as_token = .[1].as_token
@@ -171,8 +170,7 @@ in {
         WorkingDirectory = dataDir;
         ExecStart = ''
           ${pkgs.mautrix-whatsapp}/bin/mautrix-whatsapp \
-          --config='${settingsFile}' \
-          --registration='${registrationFile}'
+          --config='${settingsFile}'
         '';
         LockPersonality = true;
         MemoryDenyWriteExecute = true;
@@ -190,6 +188,7 @@ in {
         ProtectSystem = "strict";
         Restart = "on-failure";
         RestartSec = "30s";
+        # TODO: limit numer of restarts
         RestrictRealtime = true;
         RestrictSUIDSGID = true;
         SystemCallArchitectures = "native";
@@ -201,5 +200,5 @@ in {
       restartTriggers = [settingsFileUnsubstituted];
     };
   };
-  meta.maintainers = with lib.maintainers; [frederictobiasc];
+  meta.maintainers = with lib.maintainers; [ frederictobiasc Luflosi ];
 }
