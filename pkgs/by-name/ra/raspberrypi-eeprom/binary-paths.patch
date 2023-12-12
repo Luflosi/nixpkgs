@@ -1,0 +1,627 @@
+diff --git a/rpi-eeprom-config b/rpi-eeprom-config
+index 9c4f5f5..58753fa 100755
+--- a/rpi-eeprom-config
++++ b/rpi-eeprom-config
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env python3
++#!@python3@
+ 
+ """
+ rpi-eeprom-config
+@@ -141,7 +141,7 @@ def get_latest_eeprom():
+     """
+     Returns the path of the latest EEPROM image file if it exists.
+     """
+-    latest = shell_cmd(['rpi-eeprom-update', '-l']).rstrip()
++    latest = shell_cmd(['@rpi_eeprom_update@', '-l']).rstrip()
+     if not os.path.exists(latest):
+         exit_error("EEPROM image '%s' not found" % latest)
+     return latest
+@@ -174,7 +174,7 @@ def apply_update(config, eeprom=None, config_src=None):
+     # Ignore APT package checksums so that this doesn't fail when used
+     # with EEPROMs with configs delivered outside of APT.
+     # The checksums are really just a safety check for automatic updates.
+-    args = ['rpi-eeprom-update', '-d', '-i', '-f', tmp_update]
++    args = ['@rpi_eeprom_update@', '-d', '-i', '-f', tmp_update]
+ 
+     # If flashrom is used then the command will not return until the EEPROM
+     # has been updated so use a larger timeout.
+@@ -193,7 +193,7 @@ def edit_config(eeprom=None):
+     # If there is a pending update then use the configuration from
+     # that in order to support incremental updates. Otherwise,
+     # use the current EEPROM configuration.
+-    bootfs = shell_cmd(['rpi-eeprom-update', '-b']).rstrip()
++    bootfs = shell_cmd(['@rpi_eeprom_update@', '-b']).rstrip()
+     pending = os.path.join(bootfs, 'pieeprom.upd')
+     if os.path.exists(pending):
+         config_src = pending
+@@ -231,7 +231,7 @@ def read_current_config():
+                 if os.path.realpath(nvmem_base + d + "/of_node") in os.path.normpath(nvmem_ofnode_path):
+                     return (open(nvmem_base + d + "/nvmem", "rb").read().decode('utf-8'), "blconfig device")
+ 
+-    return (shell_cmd(['vcgencmd', 'bootloader_config']), "vcgencmd bootloader_config")
++    return (shell_cmd(['@vcgencmd@', 'bootloader_config']), "vcgencmd bootloader_config")
+ 
+ class ImageSection:
+     def __init__(self, magic, offset, length, filename=''):
+diff --git a/rpi-eeprom-digest b/rpi-eeprom-digest
+index 3499752..e10e31c 100755
+--- a/rpi-eeprom-digest
++++ b/rpi-eeprom-digest
+@@ -1,4 +1,4 @@
+-#!/bin/sh
++#!@sh@
+ 
+ # Helper script to generate .sig files for use with the Raspberry Pi bootloader.
+ 
+@@ -7,7 +7,7 @@
+ 
+ set -e
+ 
+-OPENSSL=${OPENSSL:-openssl}
++OPENSSL='@openssl@'
+ 
+ die() {
+    echo "$@" >&2
+@@ -17,28 +17,28 @@ die() {
+ TMP_DIR=""
+ cleanup() {
+    if [ -d "${TMP_DIR}" ]; then
+-      rm -rf "${TMP_DIR}"
++      @rm@ -rf "${TMP_DIR}"
+    fi
+ }
+ 
+ checkDependencies() {
+-   if ! command -v sha256sum > /dev/null; then
+-      die "sha256sum not found. Try installing the coreutilities package."
++   if ! command -v @sha256sum@ > /dev/null; then
++      die "sha256sum not found. This is a bug in Nixpkgs. Please report it."
+    fi
+ 
+    if [ -n "${KEY}" ] || [ "${VERIFY}" = 1 ]; then
+-       if ! command -v openssl > /dev/null; then
+-          die "openssl not found. Try installing the openssl package."
++       if ! command -v @openssl@ > /dev/null; then
++          die "openssl not found. This is a bug in Nixpkgs. Please report it."
+        fi
+ 
+-       if ! command -v xxd > /dev/null; then
+-          die "xxd not found. Try installing the xxd package."
++       if ! command -v @xxd@ > /dev/null; then
++          die "xxd not found. This is a bug in Nixpkgs. Please report it."
+        fi
+    fi 
+ }
+ 
+ usage() {
+-cat <<EOF
++@cat@ <<EOF
+ rpi-eeprom-digest [-k RSA_KEY] -i IMAGE -o OUTPUT
+ 
+ Creates a .sig file containing the sha256 digest of the IMAGE and an optional
+@@ -74,28 +74,28 @@ exit 0
+ }
+ 
+ writeSig() {
+-   TMP_DIR=$(mktemp -d)
++   TMP_DIR=$(@mktemp@ -d)
+    SIG_TMP="${TMP_DIR}/tmp.sig"
+-   sha256sum "${IMAGE}" | awk '{print $1}' > "${OUTPUT}"
++   @sha256sum@ "${IMAGE}" | @awk@ '{print $1}' > "${OUTPUT}"
+ 
+    # Include the update-timestamp
+-   echo "ts: $(date -u +%s)" >> "${OUTPUT}"
++   echo "ts: $(@date@ -u +%s)" >> "${OUTPUT}"
+ 
+    if [ -n "${KEY}" ]; then
+       [ -f "${KEY}" ] || die "RSA private \"${KEY}\" not found"
+       "${OPENSSL}" dgst -sign "${KEY}" -keyform PEM -sha256 -out "${SIG_TMP}" "${IMAGE}"
+-      echo "rsa2048: $(xxd -c 4096 -p < "${SIG_TMP}")" >> "${OUTPUT}"
++      echo "rsa2048: $(@xxd@ -c 4096 -p < "${SIG_TMP}")" >> "${OUTPUT}"
+    fi
+ }
+ 
+ verifySig() {
+-   TMP_DIR=$(mktemp -d)
++   TMP_DIR=$(@mktemp@ -d)
+    sig_file="${1}"
+    [ -f "${sig_file}" ] || die "Signature file ${sig_file} not found"
+-   sig_hex="$(grep rsa2048 "${sig_file}" | cut -f 2 -d ' ')"
++   sig_hex="$(@grep@ rsa2048 "${sig_file}" | @cut@ -f 2 -d ' ')"
+    [ -n "${sig_hex}" ] || die "No RSA signature in ${sig_file}"
+ 
+-   echo ${sig_hex} | xxd -c 4096 -p -r > "${TMP_DIR}/sig.bin"
++   echo ${sig_hex} | @xxd@ -c 4096 -p -r > "${TMP_DIR}/sig.bin"
+    "${OPENSSL}" dgst -verify "${KEY}" -signature "${TMP_DIR}/sig.bin" "${IMAGE}" || die "${IMAGE} not verified"
+ }
+ 
+diff --git a/rpi-eeprom-update b/rpi-eeprom-update
+index 984ade2..72fb361 100755
+--- a/rpi-eeprom-update
++++ b/rpi-eeprom-update
+@@ -4,7 +4,7 @@
+ 
+ set -e
+ 
+-script_dir=$(cd "$(dirname "$0")" && pwd)
++script_dir=$(cd "$(@dirname@ "$0")" && pwd)
+ 
+ if [ -f /etc/default/rpi-eeprom-update ]; then
+    . /etc/default/rpi-eeprom-update
+@@ -78,23 +78,23 @@ CHECKSUMS=''
+ 
+ cleanup() {
+    if [ -f "${CHECKSUMS}" ]; then
+-      rm -f "${CHECKSUMS}"
++      @rm@ -f "${CHECKSUMS}"
+    fi
+    if [ -f "${TMP_EEPROM_IMAGE}" ]; then
+-      rm -f "${TMP_EEPROM_IMAGE}"
++      @rm@ -f "${TMP_EEPROM_IMAGE}"
+    fi
+    if [ -f "${TMP_EEPROM_CONFIG}" ]; then
+-      rm -f "${TMP_EEPROM_CONFIG}"
++      @rm@ -f "${TMP_EEPROM_CONFIG}"
+    fi
+    if [ -f "${NEW_EEPROM_CONFIG}" ]; then
+-      rm -f "${NEW_EEPROM_CONFIG}"
++      @rm@ -f "${NEW_EEPROM_CONFIG}"
+    fi
+    if [ -f "${FLASHROM_LOG}" ]; then
+-      rm -f "${FLASHROM_LOG}"
++      @rm@ -f "${FLASHROM_LOG}"
+    fi
+    if [ -d "${TMP_BOOTFS_MNT}" ]; then
+-      umount "${TMP_BOOTFS_MNT}"
+-      rmdir "${TMP_BOOTFS_MNT}"
++      @umount@ "${TMP_BOOTFS_MNT}"
++      @rmdir@ "${TMP_BOOTFS_MNT}"
+    fi
+    TMP_BOOTFS_MNT=
+    TMP_EEPROM_IMAGE=
+@@ -122,64 +122,64 @@ getBootloaderConfig() {
+    local blconfig_nvmem_path=""
+ 
+    if [ -f "${blconfig_alias}" ]; then
+-      local blconfig_ofnode_path="/sys/firmware/devicetree/base"$(strings "${blconfig_alias}")""
+-      local blconfig_ofnode_link=$(find -L /sys/bus/nvmem -maxdepth 3 -samefile "${blconfig_ofnode_path}" 2>/dev/null)
++      local blconfig_ofnode_path="/sys/firmware/devicetree/base"$(@strings@ "${blconfig_alias}")""
++      local blconfig_ofnode_link=$(@find@ -L /sys/bus/nvmem -maxdepth 3 -samefile "${blconfig_ofnode_path}" 2>/dev/null)
+ 
+       if [ -e "${blconfig_ofnode_link}" ]; then
+-         blconfig_nvmem_path=$(dirname "${blconfig_ofnode_link}")
++         blconfig_nvmem_path=$(@dirname@ "${blconfig_ofnode_link}")
+       fi
+    fi
+ 
+    if [ -n "${blconfig_nvmem_path}" ]; then
+-      cat "${blconfig_nvmem_path}"/nvmem
++      @cat@ "${blconfig_nvmem_path}"/nvmem
+    else
+-      vcgencmd bootloader_config
++      @vcgencmd@ bootloader_config
+    fi
+ }
+ 
+ prepareImage()
+ {
+    [ -f "${BOOTLOADER_UPDATE_IMAGE}" ] || die "EEPROM image '${BOOTLOADER_UPDATE_IMAGE}' not found"
+-   TMP_EEPROM_IMAGE="$(mktemp)"
+-   TMP_EEPROM_CONFIG="$(mktemp)"
+-   NEW_EEPROM_CONFIG="$(mktemp)"
++   TMP_EEPROM_IMAGE="$(@mktemp@)"
++   TMP_EEPROM_CONFIG="$(@mktemp@)"
++   NEW_EEPROM_CONFIG="$(@mktemp@)"
+ 
+-   mkdir -p "${FIRMWARE_BACKUP_DIR}"
++   @mkdir@ -p "${FIRMWARE_BACKUP_DIR}"
+ 
+    # Backup the configuration of the currently loaded bootloader
+    getBootloaderConfig > "${TMP_EEPROM_CONFIG}"
+-   backup="${FIRMWARE_BACKUP_DIR}/pieeprom-backup-$(date +%Y%m%d-%H%M%S).conf"
+-   cp -f "${TMP_EEPROM_CONFIG}" "${backup}"
++   backup="${FIRMWARE_BACKUP_DIR}/pieeprom-backup-$(@date@ +%Y%m%d-%H%M%S).conf"
++   @cp@ -f "${TMP_EEPROM_CONFIG}" "${backup}"
+ 
+    if [ -x "${EEPROM_CONFIG_HOOK}" ]; then
+       echo "Running EEPROM config hook ${EEPROM_CONFIG_HOOK}"
+       if ! "${EEPROM_CONFIG_HOOK}" -u "${BOOTLOADER_UPDATE_IMAGE}" < "${TMP_EEPROM_CONFIG}" > "${NEW_EEPROM_CONFIG}"; then
+          echo "EEPROM config hook \"${EEPROM_CONFIG_HOOK}\"  failed. Using original configuration"
+-         cp -f "${TMP_EEPROM_CONFIG}" "${NEW_EEPROM_CONFIG}"
++         @cp@ -f "${TMP_EEPROM_CONFIG}" "${NEW_EEPROM_CONFIG}"
+       fi
+    else
+-      cp -f "${TMP_EEPROM_CONFIG}" "${NEW_EEPROM_CONFIG}"
++      @cp@ -f "${TMP_EEPROM_CONFIG}" "${NEW_EEPROM_CONFIG}"
+    fi
+ 
+-   if [ "$(wc -l "${NEW_EEPROM_CONFIG}" | awk '{print $1}')" -lt 3 ]; then
++   if [ "$(@wc@ -l "${NEW_EEPROM_CONFIG}" | @awk@ '{print $1}')" -lt 3 ]; then
+       # Don't propagate empty EEPROM config files and also prevent the initial
+       # bootloader config with WAKE_ON_GPIO=0 propgating to newer versions by
+       # accident.
+       OVERWRITE_CONFIG=1
+    fi
+ 
+-   cp -f "${BOOTLOADER_UPDATE_IMAGE}" "${TMP_EEPROM_IMAGE}"
++   @cp@ -f "${BOOTLOADER_UPDATE_IMAGE}" "${TMP_EEPROM_IMAGE}"
+ 
+    if [ "${OVERWRITE_CONFIG}" = 0 ]; then
+       "${script_dir}/rpi-eeprom-config" \
+          --out "${TMP_EEPROM_IMAGE}" \
+          --config "${NEW_EEPROM_CONFIG}" \
+-         --timestamp "$(date -u +%s)" \
++         --timestamp "$(@date@ -u +%s)" \
+          "${BOOTLOADER_UPDATE_IMAGE}"
+    else
+       "${script_dir}/rpi-eeprom-config" \
+          --out "${TMP_EEPROM_IMAGE}" \
+-         --timestamp "$(date -u +%s)" \
++         --timestamp "$(@date@ -u +%s)" \
+          "${BOOTLOADER_UPDATE_IMAGE}"
+    fi
+ }
+@@ -189,14 +189,14 @@ applyRecoveryUpdate()
+    [ -n "${BOOTLOADER_UPDATE_IMAGE}" ] || [ -n "${VL805_UPDATE_IMAGE}" ] || die "No update images specified"
+ 
+    getBootloaderCurrentVersion
+-   BOOTLOADER_UPDATE_VERSION=$(strings "${BOOTLOADER_UPDATE_IMAGE}" | grep BUILD_TIMESTAMP | sed 's/.*=//g')
++   BOOTLOADER_UPDATE_VERSION=$(@strings@ "${BOOTLOADER_UPDATE_IMAGE}" | @grep@ BUILD_TIMESTAMP | @sed@ 's/.*=//g')
+    if [ "${BOOTLOADER_CURRENT_VERSION}" -gt "${BOOTLOADER_UPDATE_VERSION}" ]; then
+       echo "   WARNING: Installing an older bootloader version."
+       echo "            Update the rpi-eeprom package to fetch the latest bootloader images."
+       echo
+    fi
+-   echo "   CURRENT: $(date -u "-d@${BOOTLOADER_CURRENT_VERSION}") (${BOOTLOADER_CURRENT_VERSION})"
+-   echo "    UPDATE: $(date -u "-d@${BOOTLOADER_UPDATE_VERSION}") (${BOOTLOADER_UPDATE_VERSION})"
++   echo "   CURRENT: $(@date@ -u "-d@${BOOTLOADER_CURRENT_VERSION}") (${BOOTLOADER_CURRENT_VERSION})"
++   echo "    UPDATE: $(@date@ -u "-d@${BOOTLOADER_UPDATE_VERSION}") (${BOOTLOADER_UPDATE_VERSION})"
+ 
+    findBootFS
+    echo "    BOOTFS: ${BOOTFS}"
+@@ -204,33 +204,33 @@ applyRecoveryUpdate()
+    if [ -n "${BOOTLOADER_UPDATE_IMAGE}" ]; then
+         [ -f "${BOOTLOADER_UPDATE_IMAGE}" ] || die "${BOOTLOADER_UPDATE_IMAGE} not found"
+ 
+-        TMP_EEPROM_IMAGE="$(mktemp)"
++        TMP_EEPROM_IMAGE="$(@mktemp@)"
+         prepareImage
+ 
+         # Generate a .sig file containing the sha256 hash of the EEPROM image
+         # and the current timestamp.
+-        rpi-eeprom-digest -i "${TMP_EEPROM_IMAGE}" -o "${BOOTFS}/pieeprom.sig"
++        "${script_dir}/rpi-eeprom-digest" -i "${TMP_EEPROM_IMAGE}" -o "${BOOTFS}/pieeprom.sig"
+ 
+-        cp -fv "${TMP_EEPROM_IMAGE}" "${BOOTFS}/pieeprom.upd" \
++        @cp@ -fv "${TMP_EEPROM_IMAGE}" "${BOOTFS}/pieeprom.upd" \
+                 || die "Failed to copy ${TMP_EEPROM_IMAGE} to ${BOOTFS}"
+ 
+         # For NFS mounts ensure that the files are readable to the TFTP user
+-        chmod -f go+r "${BOOTFS}/pieeprom.upd" "${BOOTFS}/pieeprom.sig" \
++        @chmod@ -f go+r "${BOOTFS}/pieeprom.upd" "${BOOTFS}/pieeprom.sig" \
+                 || die "Failed to set permissions on eeprom update files"
+    fi
+ 
+    if [ -n "${VL805_UPDATE_IMAGE}" ]; then
+-        rpi-eeprom-digest -i "${VL805_UPDATE_IMAGE}" -o "${BOOTFS}/vl805.sig"
++        "${script_dir}/rpi-eeprom-digest" -i "${VL805_UPDATE_IMAGE}" -o "${BOOTFS}/vl805.sig"
+ 
+-        cp -f "${VL805_UPDATE_IMAGE}" "${BOOTFS}/vl805.bin" \
++        @cp@ -f "${VL805_UPDATE_IMAGE}" "${BOOTFS}/vl805.bin" \
+                 || die "Failed to copy ${VL805_UPDATE_IMAGE} to ${BOOTFS}/vl805.bin"
+ 
+         # For NFS mounts ensure that the files are readable to the TFTP user
+-        chmod -f go+r "${BOOTFS}/vl805.bin" "${BOOTFS}/vl805.sig" \
++        @chmod@ -f go+r "${BOOTFS}/vl805.bin" "${BOOTFS}/vl805.sig" \
+                 || die "Failed to set permissions on eeprom update files"
+    fi
+ 
+-   if getBootloaderConfig | grep -q ENABLE_SELF_UPDATE=0; then
++   if getBootloaderConfig | @grep@ -q ENABLE_SELF_UPDATE=0; then
+       # Self update has been disabled in the EEPROM config so recovery.bin
+       # must be used to clear this.
+       RPI_EEPROM_SELF_UPDATE=0
+@@ -241,7 +241,7 @@ applyRecoveryUpdate()
+    # assume recovery.bin is required.
+    config_txt="${BOOTFS}/config.txt"
+    if [ -f "${config_txt}" ]; then
+-      if grep -q "bootloader_update=0" "${config_txt}"; then
++      if @grep@ -q "bootloader_update=0" "${config_txt}"; then
+          RPI_EEPROM_SELF_UPDATE=0
+       fi
+    fi
+@@ -259,15 +259,15 @@ applyRecoveryUpdate()
+       echo "If a problem occurs then the Raspberry Pi Imager may be used to create"
+       echo "a bootloader rescue SD card image which restores the default bootloader image."
+       echo
+-      FLASHROM_LOG="$(mktemp)"
++      FLASHROM_LOG="$(@mktemp@)"
+       echo "flashrom -p linux_spi:dev=${SPIDEV},spispeed=16000 -w ${BOOTFS}/pieeprom.upd"
+-      if flashrom -p linux_spi:dev=${SPIDEV},spispeed=16000 -w "${BOOTFS}/pieeprom.upd" > "${FLASHROM_LOG}"; then
++      if @flashrom@ -p linux_spi:dev=${SPIDEV},spispeed=16000 -w "${BOOTFS}/pieeprom.upd" > "${FLASHROM_LOG}"; then
+          # Success - remove update files from the boot partition
+          removePreviousUpdates
+          echo "UPDATE SUCCESSFUL"
+       else
+          # Leave the recovery files in case the EEPROM has been partially updated
+-         cat "${FLASHROM_LOG}"
++         @cat@ "${FLASHROM_LOG}"
+          die "UPDATE FAILED"
+       fi
+       return
+@@ -275,7 +275,7 @@ applyRecoveryUpdate()
+       echo "Using self-update"
+    else
+       echo "Copying recovery.bin to ${BOOTFS} for EEPROM update"
+-      cp -f "${RECOVERY_BIN}" "${BOOTFS}/recovery.bin" || die "Failed to copy ${RECOVERY_BIN} to ${BOOTFS}"
++      @cp@ -f "${RECOVERY_BIN}" "${BOOTFS}/recovery.bin" || die "Failed to copy ${RECOVERY_BIN} to ${BOOTFS}"
+    fi
+ 
+    echo ""
+@@ -284,23 +284,23 @@ applyRecoveryUpdate()
+ }
+ 
+ applyUpdate() {
+-   [ "$(id -u)" = "0" ] || die "* Must be run as root - try 'sudo rpi-eeprom-update'"
++   [ "$(@id@ -u)" = "0" ] || die "* Must be run as root - try 'sudo rpi-eeprom-update'"
+ 
+    if [ "${IGNORE_DPKG_CHECKSUMS}" = 0 ]; then
+       (
+          package_checksums_file="${PACKAGE_INFO_DIR}/rpi-eeprom.md5sums"
+ 
+-         if ! grep -qE '\.bin$' "${PACKAGE_INFO_DIR}/rpi-eeprom.md5sums"; then
++         if ! @grep@ -qE '\.bin$' "${PACKAGE_INFO_DIR}/rpi-eeprom.md5sums"; then
+             # Try the old rpi-eeprom-images package
+             package_checksums_file="${PACKAGE_INFO_DIR}/rpi-eeprom-images.md5sums"
+          fi
+ 
+-         CHECKSUMS=$(mktemp)
+-         grep -E '\.bin$' "${package_checksums_file}" > "${CHECKSUMS}"
++         CHECKSUMS=$(@mktemp@)
++         @grep@ -E '\.bin$' "${package_checksums_file}" > "${CHECKSUMS}"
+          cd /
+-         if ! md5sum -c "${CHECKSUMS}" > /dev/null 2>&1; then
+-            md5sum -c "${CHECKSUMS}"
+-            die "rpi-eeprom checksums failed - try reinstalling this package"
++         if ! @md5sum@ -c "${CHECKSUMS}" > /dev/null 2>&1; then
++            @md5sum@ -c "${CHECKSUMS}"
++            die "rpi-eeprom checksums failed. This is a bug in Nixpkgs. Please report it."
+          fi
+       ) || die "Unable to validate EEPROM image package checksums"
+    fi
+@@ -312,7 +312,7 @@ applyUpdate() {
+          echo "WARNING: SPI device ${SPIDEV} not found. Setting RPI_EEPROM_USE_FLASHROM to 0"
+       fi
+ 
+-      if ! flashrom -p linux_spi:dev=${SPIDEV},spispeed=16000 > /dev/null 2>&1; then
++      if ! @flashrom@ -p linux_spi:dev=${SPIDEV},spispeed=16000 > /dev/null 2>&1; then
+          echo "WARNING: Flashrom probe of ${SPIDEV} failed"
+       else
+          flashrom_probe_ok=1
+@@ -331,9 +331,9 @@ BOOTLOADER_CURRENT_VERSION=
+ getBootloaderCurrentVersion() {
+    if [ -f "${DT_BOOTLOADER_TS}" ]; then
+       # Prefer device-tree to vcgencmd
+-      BOOTLOADER_CURRENT_VERSION=$(printf "%d" "0x$(od "${DT_BOOTLOADER_TS}" -v -An -t x1 | tr -d ' ' )")
+-   elif vcgencmd bootloader_version | grep -q timestamp; then
+-      BOOTLOADER_CURRENT_VERSION=$(vcgencmd bootloader_version | grep timestamp | awk '{print $2}')
++      BOOTLOADER_CURRENT_VERSION=$(printf "%d" "0x$(@od@ "${DT_BOOTLOADER_TS}" -v -An -t x1 | @tr@ -d ' ' )")
++   elif @vcgencmd@ bootloader_version | @grep@ -q timestamp; then
++      BOOTLOADER_CURRENT_VERSION=$(@vcgencmd@ bootloader_version | @grep@ timestamp | @awk@ '{print $2}')
+       if [ "${BOOTLOADER_CURRENT_VERSION}" = "0" ]; then
+          # If a timestamp of zero is returned then it's new firmware but an
+          # old bootloader. Assume bootloader v0
+@@ -341,7 +341,7 @@ getBootloaderCurrentVersion() {
+       fi
+    else
+       # New bootloader / old firmware ? Try to parse the date
+-      BOOTLOADER_CURRENT_VERSION=$(date -u +%s --date "$(vcgencmd bootloader_version | head -n1)" 2>/dev/null || true)
++      BOOTLOADER_CURRENT_VERSION=$(@date@ -u +%s --date "$(@vcgencmd@ bootloader_version | @head@ -n1)" 2>/dev/null || true)
+    fi
+ 
+    # Failed to parse the version. Default to the initial production release.
+@@ -356,9 +356,9 @@ BOOTLOADER_UPDATE_VERSION=0
+ getBootloaderUpdateVersion() {
+    BOOTLOADER_UPDATE_VERSION=0
+    match=".*/pieeprom-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].bin"
+-   latest="$(find "${FIRMWARE_IMAGE_DIR}/" -maxdepth 1 -type f -follow -size "${EEPROM_SIZE}c" -regex "${match}" | sort -r | head -n1)"
++   latest="$(@find@ "${FIRMWARE_IMAGE_DIR}/" -maxdepth 1 -type f -follow -size "${EEPROM_SIZE}c" -regex "${match}" | @sort@ -r | @head@ -n1)"
+    if [ -f "${latest}" ]; then
+-      BOOTLOADER_UPDATE_VERSION=$(strings "${latest}" | grep BUILD_TIMESTAMP | sed 's/.*=//g')
++      BOOTLOADER_UPDATE_VERSION=$(@strings@ "${latest}" | @grep@ BUILD_TIMESTAMP | @sed@ 's/.*=//g')
+       BOOTLOADER_UPDATE_IMAGE="${latest}"
+    fi
+ }
+@@ -371,11 +371,11 @@ chipNotSupported() {
+ checkDependencies() {
+ 
+    if [ -f "/sys/firmware/devicetree/base/system/linux,revision" ]; then
+-      BOARD_INFO="$(od -v -An -t x1 /sys/firmware/devicetree/base/system/linux,revision | tr -d ' \n')"
+-   elif grep -q Revision /proc/cpuinfo; then
+-      BOARD_INFO="$(sed -n '/^Revision/s/^.*: \(.*\)/\1/p' < /proc/cpuinfo)"
+-   elif command -v vcgencmd > /dev/null; then
+-      BOARD_INFO="$(vcgencmd otp_dump | grep '30:' | sed 's/.*://')"
++      BOARD_INFO="$(@od@ -v -An -t x1 /sys/firmware/devicetree/base/system/linux,revision | @tr@ -d ' \n')"
++   elif @grep@ -q Revision /proc/cpuinfo; then
++      BOARD_INFO="$(@sed@ -n '/^Revision/s/^.*: \(.*\)/\1/p' < /proc/cpuinfo)"
++   elif command -v @vcgencmd@ > /dev/null; then
++      BOARD_INFO="$(@vcgencmd@ otp_dump | @grep@ '30:' | @sed@ 's/.*://')"
+    else
+       echo "No Raspberry Pi board info found"
+       exit ${EXIT_SUCCESS}
+@@ -441,19 +441,19 @@ checkDependencies() {
+       HAVE_VL805_EEPROM=0
+    fi
+ 
+-   if ! command -v rpi-eeprom-digest > /dev/null; then
+-      die "rpi-eeprom-digest not found. Try re-installing the rpi-eeprom package"
++   if ! command -v "${script_dir}/rpi-eeprom-digest" > /dev/null; then
++      die "rpi-eeprom-digest not found. This is a bug in Nixpkgs. Please report it."
+    fi
+ 
+-   if ! command -v lspci > /dev/null; then
+-      die "lspci not found. Try installing the pciutils package."
++   if ! command -v @lspci@ > /dev/null; then
++      die "lspci not found. This is a bug in Nixpkgs. Please report it."
+    fi
+ 
+    # vcgencmd bootloader_version is deprecated. Use device-tree if available to
+    # reduce the number of dependencies on VCHI.
+    if ! [ -f "${DT_BOOTLOADER_TS}" ]; then
+-      if ! command -v vcgencmd > /dev/null; then
+-         die "vcgencmd not found. Try installing the libraspberrypi-bin package."
++      if ! command -v @vcgencmd@ > /dev/null; then
++         die "vcgencmd not found. This is a bug in Nixpkgs. Please report it."
+       fi
+    fi
+ 
+@@ -471,15 +471,15 @@ checkDependencies() {
+       die "Unable to get bootloader config, please update VC firmware and reboot."
+    fi
+ 
+-   if ! command -v sha256sum > /dev/null; then
+-      die "sha256sum not found. Try installing the coreutilities package."
++   if ! command -v @sha256sum@ > /dev/null; then
++      die "sha256sum not found. This is a bug in Nixpkgs. Please report it."
+    fi
+ 
+    if [ "${BCM_CHIP}" = 2711 ] && [ ! -f "${RECOVERY_BIN}" ]; then
+       die "${RECOVERY_BIN} not found."
+    fi
+ 
+-   if ! command -v flashrom > /dev/null; then
++   if ! command -v @flashrom@ > /dev/null; then
+       RPI_EEPROM_USE_FLASHROM=0
+    fi
+ }
+@@ -648,8 +648,8 @@ printVersions()
+       echo "BOOTLOADER: up to date"
+    fi
+ 
+-   echo "   CURRENT: $(date -u "-d@${BOOTLOADER_CURRENT_VERSION}") (${BOOTLOADER_CURRENT_VERSION})"
+-   echo "    LATEST: $(date -u "-d@${BOOTLOADER_UPDATE_VERSION}") (${BOOTLOADER_UPDATE_VERSION})"
++   echo "   CURRENT: $(@date@ -u "-d@${BOOTLOADER_CURRENT_VERSION}") (${BOOTLOADER_CURRENT_VERSION})"
++   echo "    LATEST: $(@date@ -u "-d@${BOOTLOADER_UPDATE_VERSION}") (${BOOTLOADER_UPDATE_VERSION})"
+    echo "   RELEASE: ${FIRMWARE_RELEASE_STATUS} (${FIRMWARE_IMAGE_DIR})"
+    echo "            Use ${RPI_EEPROM_UPDATE_CONFIG_TOOL} to change the release."
+ 
+@@ -663,7 +663,7 @@ printVersions()
+       if [ "${ACTION_UPDATE_VL805}" = 1 ]; then
+          echo "   VL805: update available"
+       else
+-         if [ "$(id -u)" = "0" ]; then
++         if [ "$(@id@ -u)" = "0" ]; then
+             echo "     VL805: up to date"
+          else
+             echo "     VL805: version unknown. Try sudo rpi-eeprom-update"
+@@ -682,16 +682,16 @@ findBootFS()
+    # If ${BOOTFS} is not writable OR is not on /dev/mmcblk0 then error because the ROM
+    # can only load recovery.bin from the on-board SD-CARD slot or the EEPROM.
+ 
+-   if blkid | grep -qE "/dev/mmcblk0p1.*LABEL_FATBOOT.*RECOVERY.*TYPE.*vfat"; then
+-      TMP_BOOTFS_MNT="$(mktemp -d)"
+-      mount /dev/mmcblk0p1 "${TMP_BOOTFS_MNT}"
++   if @blkid@ | @grep@ -qE "/dev/mmcblk0p1.*LABEL_FATBOOT.*RECOVERY.*TYPE.*vfat"; then
++      TMP_BOOTFS_MNT="$(@mktemp@ -d)"
++      @mount@ /dev/mmcblk0p1 "${TMP_BOOTFS_MNT}"
+       BOOTFS="${TMP_BOOTFS_MNT}"
+    elif [ -z "$BOOTFS" ]; then
+       if ! BOOTFS=$(/usr/lib/raspberrypi-sys-mods/get_fw_loc 2> /dev/null); then
+          for BOOTFS in /boot/firmware /boot; do
+             if [ -f "${BOOTFS}/config.txt" ]; then
+                break
+-            elif findmnt --fstab "$BOOTFS" > /dev/null; then
++            elif @findmnt@ --fstab "$BOOTFS" > /dev/null; then
+                break
+             fi
+          done
+@@ -707,7 +707,7 @@ findBootFS()
+          echo "WARNING: BOOTFS: \"${BOOTFS}/config.txt\" not found. Please check boot directory"
+       fi
+    else
+-      if [ "$(find "${BOOTFS}/" -name "*.elf" | wc -l)" = 0 ]; then
++      if [ "$(@find@ "${BOOTFS}/" -name "*.elf" | @wc@ -l)" = 0 ]; then
+          echo "WARNING: BOOTFS: \"${BOOTFS}\" contains no .elf files. Please check boot directory"
+       fi
+    fi
+@@ -721,8 +721,8 @@ getVL805CurrentVersion()
+    VL805_CURRENT_VERSION=""
+ 
+    if [ "${BCM_CHIP}" = 2711 ]; then
+-      if [ "$(id -u)" = "0" ]; then
+-            vlver="$(lspci -d 1106:3483 -xxx | awk '/^50:/ { print "VL805 FW version: " $5 $4 $3 $2 }')"
++      if [ "$(@id@ -u)" = "0" ]; then
++            vlver="$(@lspci@ -d 1106:3483 -xxx | @awk@ '/^50:/ { print "VL805 FW version: " $5 $4 $3 $2 }')"
+          if [ -n "${vlver}" ]; then
+             VL805_CURRENT_VERSION="${vlver#*: }"
+          fi
+@@ -739,7 +739,7 @@ getVL805UpdateVersion()
+    # is deprecated.
+    VL805_UPDATE_VERSION=""
+    match='.*/vl805-.*.bin'
+-   ver=$(find "${FIRMWARE_IMAGE_DIR}" -maxdepth 1 -type f -follow -regex "${match}" | sed 's/.*\/vl805-\([0-9a-f]*\)\.bin/\1/' | sort -r | head -n1)
++   ver=$(@find@ "${FIRMWARE_IMAGE_DIR}" -maxdepth 1 -type f -follow -regex "${match}" | @sed@ 's/.*\/vl805-\([0-9a-f]*\)\.bin/\1/' | @sort@ -r | @head@ -n1)
+    if [ -f "${FIRMWARE_IMAGE_DIR}/vl805-${ver}.bin" ]; then
+       VL805_UPDATE_VERSION="${ver}"
+       VL805_UPDATE_IMAGE="${FIRMWARE_IMAGE_DIR}/vl805-${ver}.bin"
+@@ -839,18 +839,18 @@ fileUpdate()
+ 
+ removePreviousUpdates()
+ {
+-   if [ "$(id -u)" = "0" ]; then
++   if [ "$(@id@ -u)" = "0" ]; then
+       findBootFS
+ 
+       (
+          # Remove any stale recovery.bin files or EEPROM images
+          # N.B. recovery.bin is normally ignored by the ROM if is not a valid
+          # executable but it's best to not have the file at all.
+-         rm -f "${BOOTFS}/recovery.bin"
+-         rm -f "${BOOTFS}/pieeprom.bin" "${BOOTFS}/pieeprom.upd" "${BOOTFS}/pieeprom.sig"
+-         rm -f "${BOOTFS}/vl805.bin" "${BOOTFS}/vl805.sig"
++         @rm@ -f "${BOOTFS}/recovery.bin"
++         @rm@ -f "${BOOTFS}/pieeprom.bin" "${BOOTFS}/pieeprom.upd" "${BOOTFS}/pieeprom.sig"
++         @rm@ -f "${BOOTFS}/vl805.bin" "${BOOTFS}/vl805.sig"
+          # Case insensitive for FAT bootfs
+-         find "${BOOTFS}" -maxdepth 1 -type f -follow -iname "recovery.*" -regex '.*\.[0-9][0-9][0-9]$' -exec rm -f {} \;
++         @find@ "${BOOTFS}" -maxdepth 1 -type f -follow -iname "recovery.*" -regex '.*\.[0-9][0-9][0-9]$' -exec @rm@ -f {} \;
+       ) || die "Failed to remove previous update files"
+    fi
+ }
+@@ -884,7 +884,7 @@ write_status_info()
+ 
+     if [ "${JSON_OUTPUT}" = "no" ]; then
+       [ "${HAVE_VL805_EEPROM}" = "0" ] && vl805_eeprom="no" || vl805_eeprom="yes"
+-      cat > "${MACHINE_OUTPUT}" <<EOF
++      @cat@ > "${MACHINE_OUTPUT}" <<EOF
+ EXITCODE="${exit_code}"
+ BOOTLOADER_AUTO_UPDATE_MIN_VERSION=${min_ver}
+ BOOTLOADER_CURRENT=${bootloader_cur}
+@@ -895,7 +895,7 @@ VL805_EEPROM="${vl805_eeprom}"
+ EOF
+    else
+       [ "${HAVE_VL805_EEPROM}" = "0" ] && vl805_eeprom="false" || vl805_eeprom="true"
+-      cat > "${MACHINE_OUTPUT}" <<EOF
++      @cat@ > "${MACHINE_OUTPUT}" <<EOF
+ {
+   "EXITCODE": "${exit_code}",
+   "BOOTLOADER_AUTO_UPDATE_MIN_VERSION": ${min_ver},
+@@ -959,7 +959,7 @@ while getopts A:abdhilf:m:ju:rs option; do
+       ;;
+    h) usage
+       ;;
+-   r) [ "$(id -u)" = "0" ] || die "* Must be run as root - try 'sudo rpi-eeprom-update -r'"
++   r) [ "$(@id@ -u)" = "0" ] || die "* Must be run as root - try 'sudo rpi-eeprom-update -r'"
+       echo "Removing temporary files from previous EEPROM update"
+       checkDependencies
+       removePreviousUpdates
+@@ -977,7 +977,7 @@ done
+ 
+ checkDependencies
+ if [ "${AUTO_UPDATE_BOOTLOADER}" = 1 ] || [ "${AUTO_UPDATE_VL805}" = 1 ]; then
+-   if getBootloaderConfig | grep FREEZE_VERSION=1; then
++   if getBootloaderConfig | @grep@ FREEZE_VERSION=1; then
+       echo "EEPROM version is frozen. Skipping automatic update"
+       exit ${EXIT_EEPROM_FROZEN}
+    else
