@@ -159,10 +159,6 @@ rec {
     #! ${bash}/bin/sh
     source /tmp/xchg/saved-env
 
-    # Set the system time from the hardware clock.  Works around an
-    # apparent KVM > 1.5.2 bug.
-    ${util-linux}/bin/hwclock -s
-
     export NIX_STORE=${storeDir}
     export NIX_BUILD_TOP=/tmp
     export TMPDIR=/tmp
