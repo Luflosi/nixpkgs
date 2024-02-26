@@ -80,14 +80,6 @@ let
     leaveDotGit = true;
     fetchSubmodules = false;
   };
-
-  date = fetchgit {
-    url = "https://github.com/HowardHinnant/date.git";
-    rev = "fc4cf092f9674f2670fb9177edcdee870399b829";
-    sha256 = "0w618p64mx2l074b6wd0xfc4h6312mabhvzabxxwsnzj4afpajcm";
-    leaveDotGit = true;
-    fetchSubmodules = false;
-  };
 in stdenv.mkDerivation rec {
   pname = "rippled";
   version = "1.9.4";
@@ -118,7 +110,7 @@ in stdenv.mkDerivation rec {
     git config --global url."file://${nudb}".insteadOf "${nudb.url}"
     git config --global url."file://${google-benchmark}".insteadOf "${google-benchmark.url}"
     git config --global url."file://${google-test}".insteadOf "${google-test.url}"
-    git config --global url."file://${date}".insteadOf "${date.url}"
+    git config --global url."file://${date.src}".insteadOf "${date.src.url}"
 
     substituteInPlace Builds/CMake/deps/Sqlite.cmake --replace "http://www.sqlite.org/2018/sqlite-amalgamation-3260000.zip" ""
     substituteInPlace Builds/CMake/deps/Sqlite.cmake --replace "https://www2.sqlite.org/2018/sqlite-amalgamation-3260000.zip" ""

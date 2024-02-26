@@ -18,16 +18,9 @@
 , qtlocation
 , sqlite
 , valhalla
+, howard-hinnant-date
 }:
 
-let
-  date = fetchFromGitHub {
-    owner = "HowardHinnant";
-    repo = "date";
-    rev = "a2fdba1adcb076bf9a8343c07524afdf09aa8dcc";
-    sha256 = "00sf1pbaz0g0gsa0dlm23lxk4h46xm1jv1gzbjj5rr9sf1qccyr5";
-  };
-in
 mkDerivation rec {
   pname = "osmscout-server";
   version = "3.0.0";
@@ -44,7 +37,7 @@ mkDerivation rec {
   buildInputs = [
     kirigami2 qtquickcontrols2 qtlocation
     valhalla libosmscout osrm-backend libmicrohttpd
-    libpostal sqlite marisa kyotocabinet boost protobuf date
+    libpostal sqlite marisa kyotocabinet boost protobuf howard-hinnant-date
   ];
 
   patches = [
