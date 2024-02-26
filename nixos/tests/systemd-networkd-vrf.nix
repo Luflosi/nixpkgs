@@ -1,6 +1,8 @@
 import ./make-test-python.nix ({ pkgs, lib, ... }: let
   inherit (import ./ssh-keys.nix pkgs) snakeOilPrivateKey snakeOilPublicKey;
 
+  ipv6Prefix = "fd4d:957b:d109";
+
   mkNode = vlan: id: {
     virtualisation.vlans = [ vlan ];
     networking = {
@@ -15,7 +17,7 @@ import ./make-test-python.nix ({ pkgs, lib, ... }: let
         matchConfig.Name = "eth${toString vlan}";
         linkConfig.RequiredForOnline = "no";
         networkConfig = {
-          Address = "192.168.${toString vlan}.${toString id}/24";
+          Address = [ "192.168.${toString vlan}.${toString id}/24" "${ipv6Prefix}:${toString vlan}::${toString id}/64" ];
           IPForward = "yes";
         };
       };
@@ -32,7 +34,7 @@ in {
       networking = {
         useDHCP = false;
         useNetworkd = true;
-        firewall.checkReversePath = "loose";
+        #firewall.checkReversePath = "loose";
       };
 
       systemd.network = {
@@ -60,6 +62,8 @@ in {
           networkConfig.IPForward = "yes";
           routes = [
             { routeConfig = { Destination = "192.168.1.2"; Metric = 100; }; }
+            { routeConfig = {
+              Destination = "${ipv6Prefix}:1::2"; Metric = 100; }; }
           ];
         };
         networks."10-vrf2" = {
@@ -67,6 +71,8 @@ in {
           networkConfig.IPForward = "yes";
           routes = [
             { routeConfig = { Destination = "192.168.2.3"; Metric = 100; }; }
+            { routeConfig = {
+              Destination = "${ipv6Prefix}:2::3"; Metric = 100; }; }
           ];
         };
 
@@ -75,7 +81,7 @@ in {
           linkConfig.RequiredForOnline = "no";
           networkConfig = {
             VRF = "vrf1";
-            Address = "192.168.1.1/24";
+            Address = [ "192.168.1.1/24" "${ipv6Prefix}:1::1/64" ];
             IPForward = "yes";
           };
         };
@@ -84,7 +90,7 @@ in {
           linkConfig.RequiredForOnline = "no";
           networkConfig = {
             VRF = "vrf2";
-            Address = "192.168.2.1/24";
+            Address = [ "192.168.2.1/24" "${ipv6Prefix}:2::1/64" ];
             IPForward = "yes";
           };
         };
@@ -136,11 +142,26 @@ in {
             ]
         )
         compare(
+            client.succeed("ip --json -6 route list"),
+            [
+                {"dst": "::1", "dev": "lo", "metric": 256},
+                {"dst": "${ipv6Prefix}:1::2", "dev": "vrf1", "metric": 100},
+                {"dst": "${ipv6Prefix}:2::3", "dev": "vrf2", "metric": 100}
+            ]
+        )
+        compare(
             client.succeed("ip --json -4 route list table 23"),
             [
                 {"dst": "192.168.1.0/24", "dev": "eth1", "prefsrc": "192.168.1.1"},
                 {"type": "local", "dst": "192.168.1.1", "dev": "eth1", "prefsrc": "192.168.1.1"},
                 {"type": "broadcast", "dev": "eth1", "prefsrc": "192.168.1.1", "dst": "192.168.1.255"}
+            ]
+        )
+        compare(
+            client.succeed("ip --json -6 route list table 23"),
+            [
+                {"dst": "${ipv6Prefix}:1::/64", "dev": "eth1", "prefsrc": "${ipv6Prefix}:1::1"},
+                {"type": "local", "dst": "${ipv6Prefix}:1::1", "dev": "eth1", "prefsrc": "${ipv6Prefix}:1::1"}
             ]
         )
         compare(
@@ -151,11 +172,20 @@ in {
                 {"type": "broadcast", "dev": "eth2", "prefsrc": "192.168.2.1", "dst": "192.168.2.255"}
             ]
         )
+        compare(
+            client.succeed("ip --json -6 route list table 42"),
+            [
+                {"dst": "${ipv6Prefix}:2::/64", "dev": "eth2", "prefsrc": "${ipv6Prefix}:2::1"},
+                {"type": "local", "dst": "${ipv6Prefix}:2::1", "dev": "eth2", "prefsrc": "${ipv6Prefix}:2::1"}
+            ]
+        )
 
     # Ensure that other nodes are reachable via ICMP through the VRF.
     with subtest("icmp through vrf works"):
         client.succeed("ping -c5 192.168.1.2")
+        client.succeed("ping -c5 ${ipv6Prefix}:1::2")
         client.succeed("ping -c5 192.168.2.3")
+        client.succeed("ping -c5 ${ipv6Prefix}:2::3")
 
     # Test whether TCP through a VRF IP is possible.
     with subtest("tcp traffic through vrf works"):
@@ -167,12 +197,17 @@ in {
         client.succeed(
             "ulimit -l 2048; ip vrf exec vrf1 ssh -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -i privkey.snakeoil root@192.168.1.2 true"
         )
+        client.succeed(
+            "ulimit -l 2048; ip vrf exec vrf1 ssh -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -i privkey.snakeoil root@${ipv6Prefix}:1::2 true"
+        )
 
     # Only configured routes through the VRF from the main routing table should
     # work. Additional IPs are only reachable when binding to the vrf interface.
     with subtest("only routes from main routing table work by default"):
         client.fail("ping -c5 192.168.2.4")
+        client.fail("ping -c5 ${ipv6Prefix}:2::4")
         client.succeed("ping -I vrf2 -c5 192.168.2.4")
+        client.succeed("ping -I vrf2 -c5 ${ipv6Prefix}:2::4")
 
     client.shutdown()
     node1.shutdown()
