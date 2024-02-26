@@ -29,7 +29,7 @@ stdenv.mkDerivation rec {
   pname = "geoclue";
   version = "2.7.0";
 
-  outputs = [ "out" "dev" "devdoc" ];
+  outputs = [ "out" "dev" "devdoc" "where_am_i" ];
 
   src = fetchFromGitLab {
     domain = "gitlab.freedesktop.org";
@@ -94,6 +94,12 @@ stdenv.mkDerivation rec {
   postPatch = ''
     chmod +x demo/install-file.py
     patchShebangs demo/install-file.py
+  '';
+
+  postInstall = ''
+    mkdir -p "$where_am_i/bin" "$where_am_i/share/applications"
+    cp "$out/libexec/geoclue-2.0/demos/where-am-i" "$where_am_i/bin/"
+    cp "$out/share/applications/geoclue-where-am-i.desktop" "$where_am_i/share/applications/"
   '';
 
   meta = with lib; {
