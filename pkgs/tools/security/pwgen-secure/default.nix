@@ -6,7 +6,7 @@ let
 in
 buildPythonApplication rec {
   pname = "pwgen-secure";
-  version = "0.9.1";
+  version = "unstable-2022-01-27";
 
   # it needs `secrets` which was introduced in 3.6
   disabled = pythonOlder "3.6";
@@ -16,8 +16,8 @@ buildPythonApplication rec {
   src = fetchFromGitHub {
     owner = "mjmunger";
     repo = "pwgen_secure";
-    rev = "v${version}";
-    sha256 = "15md5606hzy1xfhj2lxmc0nvynyrcs4vxa5jdi34kfm31rdklj28";
+    rev = "e3626cc4e9300f123b2ce8842c0e561a37254569";
+    hash = "sha256-24D/ICiUJCSRzSZ7cL5mf9gYBZljOTMGP0q9ultJxj4=";
   };
 
   postPatch = ''
