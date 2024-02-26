@@ -8,6 +8,7 @@
 , ant
 , gettext
 , which
+, zip
 , java-service-wrapper
 }:
 
@@ -21,14 +22,15 @@ stdenv.mkDerivation (finalAttrs: {
       "https://files.i2p-projekt.de"
       "https://download.i2p2.no/releases"
     ];
-    sha256 = "sha256-MO+K/K0P/6/ZTTCsMH+GtaazGOLB9EoCMAWEGh/NB3w=";
+    hash = "sha256-oKj7COnHLq7yLxVbnJqg6pD7Mx0rvPdvgmSfC57+X1s=";
   };
 
-  buildInputs = [ jdk ant gettext which ];
+  buildInputs = [ jdk ant gettext which zip ];
   patches = [ ./i2p.patch ];
 
   buildPhase = ''
     export JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF8"
+    ant i2psnark
     ant preppkg-linux-only
   '';
 
@@ -52,9 +54,11 @@ stdenv.mkDerivation (finalAttrs: {
       -e "s#%SYSTEM_java_io_tmpdir#/tmp#" \
       -e "s#%JAVA%#${jre}/bin/java#"
     mv $out/runplain.sh $out/bin/i2prouter-plain
+    mv i2psnark-standalone.zip $out/bin/
     mv $out/man $out/share/
     chmod +x $out/bin/* $out/i2psvc
     rm $out/{osid,postinstall.sh,INSTALL-headless.txt}
+    find . -iname '*i2psnark*'
   '';
 
   meta = with lib; {

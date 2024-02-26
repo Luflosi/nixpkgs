@@ -171,6 +171,7 @@ let
         "squashfs"
         "glusterfs"
         "apfs"
+        "apfs-fuse"
         "9p"
         "cifs"
         "prl_fs"

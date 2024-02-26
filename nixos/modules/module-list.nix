@@ -1516,6 +1516,7 @@
   ./tasks/encrypted-devices.nix
   ./tasks/filesystems.nix
   ./tasks/filesystems/apfs.nix
+  ./tasks/filesystems/apfs-fuse.nix
   ./tasks/filesystems/bcachefs.nix
   ./tasks/filesystems/btrfs.nix
   ./tasks/filesystems/cifs.nix

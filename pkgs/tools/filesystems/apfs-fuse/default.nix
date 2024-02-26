@@ -30,7 +30,8 @@ stdenv.mkDerivation {
   env.NIX_CFLAGS_COMPILE = lib.optionalString stdenv.isDarwin "-DUSE_FUSE2";
 
   postFixup = ''
-    ln -s $out/bin/apfs-fuse $out/bin/mount.fuse.apfs-fuse
+    ln -s apfs-fuse $out/bin/mount.fuse.apfs-fuse
+    ln -s apfs-fuse $out/bin/mount.apfs-fuse
   '';
 
   meta = with lib; {

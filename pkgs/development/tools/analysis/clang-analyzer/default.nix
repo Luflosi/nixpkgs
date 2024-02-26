@@ -18,6 +18,10 @@ stdenv.mkDerivation rec {
 
     rm $out/bin/*.bat $out/libexec/*.bat $out/CMakeLists.txt
 
+    patchShebangs $out/libexec/scan-view/bin/scan-view
+
+    makeWrapper ${python3.interpreter} $out/bin/scan-view \
+      --add-flags "-O $out/libexec/scan-view/bin/scan-view"
     wrapProgram $out/bin/scan-build \
       --add-flags "--use-cc=${clang}/bin/clang" \
       --add-flags "--use-c++=${clang}/bin/clang++" \

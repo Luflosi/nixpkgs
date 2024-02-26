@@ -27,8 +27,13 @@ mkDerivation rec {
               'QString YoutubeDl::path = QString("${yt-dlp}/bin/yt-dlp");'
   '' + lib.optionalString (ffmpeg != null) ''
   substituteInPlace converter_ffmpeg.cpp \
+    --replace '"\"" + QApplication::applicationDirPath() + "/ffmpeg\""' '"${ffmpeg.bin}/bin/ffmpeg"' \
     --replace '"ffmpeg"' '"${ffmpeg.bin}/bin/ffmpeg"' \
     --replace '"ffmpeg ' '"${ffmpeg.bin}/bin/ffmpeg '
+
+  substituteInPlace converter_ffmpeg.cpp \
+    --replace 'QStandardPaths::findExecutable("yt-dlp")' '"${yt-dlp}/bin/yt-dlp";printf("%s", globalPath)' \
+    --replace 'return path;' 'print(path);return path;'
   '';
 
   qmakeFlags = [ "clipgrab.pro" ];
@@ -45,9 +50,9 @@ mkDerivation rec {
 
   installPhase = ''
     runHook preInstall
-    install -Dm755 clipgrab $out/bin/clipgrab
-    install -Dm644 icon.png $out/share/pixmaps/clipgrab.png
-    cp -r ${desktopItem}/share/applications $out/share
+    mkdir -p "$out/Applications"
+    cp -r 'ClipGrab.app' "$out/Applications/ClipGrab.app"
+    #ln -s '${ffmpeg.bin}/bin/ffmpeg' "$out/Applications/ClipGrab.app/Contents/MacOS/ffmpeg"
     runHook postInstall
   '';
 

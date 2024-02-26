@@ -43,7 +43,7 @@ stdenv.mkDerivation rec {
     homepage = "https://i2pd.website";
     description = "Minimal I2P router written in C++";
     license = licenses.bsd3;
-    maintainers = with maintainers; [ edwtjo ];
+    maintainers = with maintainers; [ edwtjo Luflosi ];
     platforms = platforms.unix;
     mainProgram = "i2pd";
   };

@@ -1,4 +1,4 @@
-{ pkgs, buildGoModule, fetchFromGitHub, lib, perl }:
+{ pkgs, buildGoModule, fetchFromGitHub, lib, perl, which }:
 
 buildGoModule rec {
   pname = "XD";
@@ -13,10 +13,20 @@ buildGoModule rec {
 
   vendorHash = "sha256-wO+IICtGVHhrPa1JUwlx+PuNS32FJNKYmboLd3lFl4w=";
 
+  nativeBuildInputs = [ which ];
+
   nativeCheckInputs = [ perl ];
 
-  postInstall = ''
-    ln -s $out/bin/XD $out/bin/XD-CLI
+  buildPhase = ''
+    runHook preBuild
+    make
+    runHook postBuild
+  '';
+
+  installPhase = ''
+    runHook preInstall
+    make install PREFIX="$out"
+    runHook postInstall
   '';
 
   meta = with lib; {

@@ -8,7 +8,7 @@ import ./generic.nix {
   dontStrip = true;
 
   # Breaks build with Clang
-  hardeningDisable = [ "strictoverflow" ];
+  hardeningDisable = stdenv.lib.optional stdenv.cc.isClang "strictoverflow";
 
   patches = [
     # Compatibility with Glibc 2.34

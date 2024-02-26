@@ -1,4 +1,4 @@
-{ lib, stdenv, fetchpatch, kernel, udev, autoconf, automake, libtool, hwdata, kernelOlder }:
+{ lib, stdenv, kernel, udev, autoconf, automake, libtool, hwdata, kernelOlder }:
 
 stdenv.mkDerivation {
   name = "usbip-${kernel.name}";
@@ -16,6 +16,14 @@ stdenv.mkDerivation {
   buildInputs = [ udev ];
 
   env.NIX_CFLAGS_COMPILE = toString [ "-Wno-error=address-of-packed-member" ];
+
+  postPatch = ''
+    substituteInPlace tools/usb/usbip/libsrc/vhci_driver.c --replace '#include <libudev.h>' '#include <libudev.h>
+    #include <errno.h>'
+    substituteInPlace tools/usb/usbip/libsrc/vhci_driver.c --replace 'dbg("udev_device_new_from_subsystem_sysname failed: %s", busid);' 'dbg("udev_device_new_from_subsystem_sysname failed: %s (%d: \"%s\")", busid, errno, strerror(errno));'
+    substituteInPlace tools/usb/usbip/libsrc/vhci_driver.c --replace 'dbg("controller %d", i);' 'dbg("controller %d, attr_status %s", i, attr_status);'
+    substituteInPlace tools/usb/usbip/libsrc/vhci_driver.c --replace "c = strchr(value, '\n');" "c = strchr(value, '\n');c++;c = strchr(c, '\n');c++;c = strchr(c, '\n');"
+  '';
 
   preConfigure = ''
     cd tools/usb/usbip

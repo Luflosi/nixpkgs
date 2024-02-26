@@ -1,4 +1,8 @@
-{ fetchFromGitHub, rustPlatform, lib }:
+{ lib
+, rustPlatform
+, fetchFromGitHub
+, installShellFiles
+}:
 
 rustPlatform.buildRustPackage rec {
   pname = "tarssh";
@@ -12,6 +16,15 @@ rustPlatform.buildRustPackage rec {
   };
 
   cargoSha256 = "sha256-w1MNsMSGONsAAjyvAHjio2K88j1sqyP1Aqmw3EMya+c=";
+
+  nativeBuildInputs = [
+    installShellFiles
+  ];
+
+  postInstall = ''
+    installManPage 'extra/tarssh.1'
+    install --mode=444 -D 'extra/tarssh.service' "$out/etc/systemd/system/tarssh.service"
+  '';
 
   meta = with lib; {
     description = "A simple SSH tarpit inspired by endlessh";

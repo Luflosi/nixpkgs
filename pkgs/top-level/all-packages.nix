@@ -19163,6 +19163,8 @@ with pkgs;
 
   gotty = callPackage ../servers/gotty { };
 
+  gpufetch = callPackage ../tools/misc/gpufetch { };
+
   gputils = callPackage ../development/embedded/gputils { };
 
   gpuvis = callPackage ../development/tools/misc/gpuvis { };
@@ -30644,7 +30646,7 @@ with pkgs;
 
   clightd = callPackage ../applications/misc/clight/clightd.nix { };
 
-  clipgrab = libsForQt5.callPackage ../applications/video/clipgrab { };
+  clipgrab = libsForQt512.callPackage ../applications/video/clipgrab { };
 
   clipmenu = callPackage ../applications/misc/clipmenu { };
 
@@ -32186,6 +32188,7 @@ with pkgs;
 
   hugin = callPackage ../applications/graphics/hugin {
     wxGTK = wxGTK32;
+    inherit (darwin.apple_sdk.frameworks) AVFoundation;
   };
 
   huggle = libsForQt5.callPackage ../applications/misc/huggle { };

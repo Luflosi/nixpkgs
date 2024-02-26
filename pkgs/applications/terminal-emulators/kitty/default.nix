@@ -101,6 +101,12 @@ buildPythonApplication rec {
     ./disable-test_ssh_bootstrap_with_different_launchers.patch
   ];
 
+  postPatch = pkgs.lib.optionalString pkgs.stdenv.isDarwin ''
+    substituteInPlace 'shell-integration/ssh/askpass.py' --replace \
+      '#!/usr/bin/env -S kitty +launch' \
+      '#!$out/bin/kitty +launch'
+  '';
+
   hardeningDisable = [
     # causes redefinition of _FORTIFY_SOURCE
     "fortify3"
@@ -244,6 +250,7 @@ buildPythonApplication rec {
       "https://sw.kovidgoyal.net/kitty/changelog/"
       "https://github.com/kovidgoyal/kitty/blob/v${version}/docs/changelog.rst"
     ];
+    repositories.git = "https://github.com/kovidgoyal/kitty.git";
     platforms = platforms.darwin ++ platforms.linux;
     mainProgram = "kitty";
     maintainers = with maintainers; [ tex rvolosatovs Luflosi adamcstephens kashw2 ];

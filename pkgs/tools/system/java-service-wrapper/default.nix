@@ -5,6 +5,7 @@
 , ant
 , cunit
 , ncurses
+, libiconv
 }:
 
 stdenv.mkDerivation rec {
@@ -18,21 +19,37 @@ stdenv.mkDerivation rec {
 
   strictDeps = true;
 
-  buildInputs = [ cunit ncurses ];
+  buildInputs = [ jdk ];
+  nativeBuildInputs = [
+    ant
+    cunit
+    ncurses
+  ] ++ lib.optionals stdenv.isDarwin [ libiconv ];
 
-  nativeBuildInputs = [ ant jdk ];
+  postPatch = ''
+    substituteInPlace src/c/Makefile-macosx-universal-64.make \
+      --replace '$(ARCHPPC) ' "" \
+      --replace 'gcc' 'clang'
+  '';
 
   postConfigure = ''
     substituteInPlace default.properties \
       --replace "javac.target.version=1.4" "javac.target.version=8"
   '';
 
+  postPatch = ''
+    substituteInPlace src/c/Makefile-macosx-universal-64.make \
+      --replace '$(ARCHPPC) ' "" \
+      --replace 'gcc' 'clang'
+  '';
+
   buildPhase = ''
     runHook preBuild
 
-    export JAVA_HOME=${jdk}/lib/openjdk/
+    export ANT_HOME=${ant}
+    export JAVA_HOME=${jdk}/zulu-8.jdk/Contents/Home/jre/
     export JAVA_TOOL_OPTIONS=-Djava.home=$JAVA_HOME
-    export CLASSPATH=${jdk}/lib/openjdk/lib/tools.jar
+    export CLASSPATH=${jdk}/zulu-8.jdk/Contents/Home/lib/tools.jar
 
     ant -f build.xml -Dbits=${if stdenv.isi686 then "32" else "64"}
 
@@ -45,7 +62,7 @@ stdenv.mkDerivation rec {
     mkdir -p $out/{bin,lib}
     cp bin/wrapper $out/bin/wrapper
     cp lib/wrapper.jar $out/lib/wrapper.jar
-    cp lib/libwrapper.so $out/lib/libwrapper.so
+    cp lib/libwrapper.jnilib $out/lib/libwrapper.so
 
     runHook postInstall
   '';

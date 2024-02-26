@@ -36,7 +36,7 @@ stdenv.mkDerivation rec {
   # hilariously this is something of a double negative: 'disable' the
   # 'strictoverflow' hardening protection actually means we *allow* the compiler
   # to do strict overflow optimization. somewhat misleading...
-  hardeningDisable = [ "strictoverflow" ];
+  hardeningDisable = stdenv.lib.optional stdenv.cc.isClang "strictoverflow";
 
   checkPhase = ''
     export ISPC_HOME=$PWD/bin

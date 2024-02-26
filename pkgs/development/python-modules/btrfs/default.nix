@@ -13,6 +13,13 @@ buildPythonPackage rec {
     hash = "sha256-NSyzhpHYDkunuU104XnbVCcVRNDoVBz4KuJRrE7WMO0=";
   };
 
+  installPhase = ''
+    mkdir -p "$out/bin"
+    #ls
+    #ls dist
+    mv bin/btrfs-space-calculator "$out/bin"
+  '';
+
   # no tests (in v12)
   doCheck = false;
   pythonImportsCheck = [ "btrfs" ];

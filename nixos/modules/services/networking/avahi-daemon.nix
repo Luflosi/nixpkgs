@@ -70,10 +70,10 @@ in
     };
 
     domainName = mkOption {
-      type = types.str;
-      default = "local";
+      type = types.nullOr types.str;
+      default = null;
       description = lib.mdDoc ''
-        Domain name for all advertisements.
+        Domain name for all advertisements. Avahi daemon defaults to ".local" if not set.
       '';
     };
 
