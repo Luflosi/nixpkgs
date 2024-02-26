@@ -680,6 +680,7 @@ with lib.maintainers; {
   mobile = {
     members = [
       samueldr
+      Luflosi
     ];
     scope = "Maintain Mobile NixOS.";
     shortName = "Mobile";
