@@ -1,7 +1,7 @@
 {
   lib,
   buildPythonPackage,
-  fetchFromGitHub,
+  fetchgit,
   freezegun,
   gettext,
   pytestCheckHook,
@@ -9,6 +9,7 @@
   python,
   hatch-vcs,
   hatchling,
+  coverage,
 }:
 
 buildPythonPackage rec {
@@ -18,11 +19,10 @@ buildPythonPackage rec {
 
   disabled = pythonOlder "3.9";
 
-  src = fetchFromGitHub {
-    owner = "python-humanize";
-    repo = "humanize";
-    tag = version;
-    hash = "sha256-VsB59tS2KRZ0JKd1FzA+RTEzpkUyj9RhhSopseHg+m8=";
+  src = builtins.fetchGit {
+    url = "/home/u/Dokumente/repos/humanize";
+    rev = "a0de93a693c031a6b9496112573386fe3420057f";
+    ref = "tmp";
   };
 
   nativeBuildInputs = [
@@ -42,6 +42,7 @@ buildPythonPackage rec {
   nativeCheckInputs = [
     freezegun
     pytestCheckHook
+    coverage
   ];
 
   pythonImportsCheck = [ "humanize" ];
