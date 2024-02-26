@@ -104,6 +104,7 @@ in
         NOTE: after enabling this option and rebuilding your system, you need to log out
         and back in for the `IPFS_PATH` environment variable to be present in your shell.
         Until you do that, the CLI tools won't be able to talk to the daemon by default
+        TODO: mention that you need to add yourself to the correct group as described somewhere else here, see bug report here: https://github.com/NixOS/nixpkgs/issues/265048#issuecomment-1932475208
       '');
 
       package = mkPackageOption pkgs "kubo" { };
