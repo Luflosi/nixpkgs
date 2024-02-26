@@ -18,7 +18,8 @@ let
     "opcache.interned_strings_buffer" = "8";
     "opcache.max_accelerated_files" = "10000";
     "opcache.memory_consumption" = "128";
-    "opcache.revalidate_freq" = "1";
+    "opcache.revalidate_freq" = "60"; # https://docs.nextcloud.com/server/26/admin_manual/installation/server_tuning.html#enable-php-opcache
+    "opcache.validate_timestamps" = "0";
     "opcache.fast_shutdown" = "1";
     "openssl.cafile" = "/etc/ssl/certs/ca-certificates.crt";
     catch_workers_output = "yes";
