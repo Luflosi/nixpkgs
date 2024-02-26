@@ -1,12 +1,23 @@
-{ lib, stdenv, fetchurl, m4, acl, libcap, Carbon, IOKit }:
+{ lib
+, stdenv
+, fetchFromGitea
+, m4
+, acl
+, libcap
+, Carbon
+, IOKit
+}:
 
 stdenv.mkDerivation rec {
   pname = "cdrtools";
-  version = "3.02a09";
+  version = "3.02";
 
-  src = fetchurl {
-    url = "mirror://sourceforge/cdrtools/${pname}-${version}.tar.bz2";
-    sha256 = "10ayj48jax2pvsv6j5gybwfsx7b74zdjj84znwag7wwf8n7l6a5a";
+  src = fetchFromGitea {
+    domain = "codeberg.org";
+    owner = "schilytools";
+    repo = "schilytools";
+    rev = "e44f804bf0d3c932a8f99de54cb06370655ff913";
+    hash = "sha256-TMvTRdGS8cZnaiMZblrW5voHGmLV3jiVJqdgx1iFMkE=";
   };
 
   nativeBuildInputs = [ m4 ];
