@@ -1,22 +1,25 @@
 {
-  stdenv,
-  lib,
+  exiftool,
+  feedbackd,
   fetchFromGitLab,
   glib,
+  graphicsmagick,
+  gtk4,
+  jpgSupport ? true,
+  lib,
+  libdng,
+  libepoxy,
+  libmegapixels,
+  libpulseaudio,
+  libraw,
   meson,
   ninja,
   pkg-config,
+  stdenv,
+  tiffSupport ? true,
   wrapGAppsHook4,
-  feedbackd,
-  gtk4,
-  libepoxy,
   xorg,
   zbar,
-  tiffSupport ? true,
-  libraw,
-  jpgSupport ? true,
-  graphicsmagick,
-  exiftool,
 }:
 
 assert jpgSupport -> tiffSupport;
@@ -38,13 +41,13 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "megapixels";
-  version = "1.8.2";
+  version = "2.0.0-alpha1";
 
   src = fetchFromGitLab {
     owner = "megapixels-org";
     repo = "Megapixels";
     rev = finalAttrs.version;
-    hash = "sha256-odsOYrk//ZhodsumLpJjhPDcwF1gkE/no166u+IDxSY=";
+    hash = "sha256-UgdWyjEuRlfSuLktopy8hjPIzuCthHfgQWphJD72q4k=";
   };
 
   nativeBuildInputs = [
@@ -57,8 +60,11 @@ stdenv.mkDerivation (finalAttrs: {
 
   buildInputs = [
     feedbackd
-    gtk4
+    #gtk4
+    libdng
     libepoxy
+    libmegapixels
+    libpulseaudio
     xorg.libXrandr
     zbar
   ];
@@ -66,7 +72,7 @@ stdenv.mkDerivation (finalAttrs: {
   patches = [
     # In the settings menu of Megapixels the user can select a different postprocessing script. The path to the script is then stored in a dconf setting. If the path changes, for example because it is in the Nix store and a dependency of the postprocessor changes, Megapixels will try to use this now non-existing old path. This will cause Megapixels to not save any images that were taken until the user opens the settings again and selects a postprocessor again. Using a global path allows the setting to keep working.
     # Note that this patch only fixes the issue for external postprocessors like postprocessd but the postprocessor script that comes with Megapixels is still refered to by the Nix store path.
-    ./search-for-postprocessors-in-NixOS-specific-global-location.patch
+    #./search-for-postprocessors-in-NixOS-specific-global-location.patch
   ];
 
   postInstall = ''
@@ -81,16 +87,16 @@ stdenv.mkDerivation (finalAttrs: {
 
   strictDeps = true;
 
-  meta = with lib; {
+  meta = {
     description = "GTK4 camera application that knows how to deal with the media request api";
     homepage = "https://gitlab.com/megapixels-org/Megapixels";
     changelog = "https://gitlab.com/megapixels-org/Megapixels/-/tags/${finalAttrs.version}";
-    license = licenses.gpl3Only;
-    maintainers = with maintainers; [
+    license = lib.licenses.gpl3Only;
+    maintainers = with lib.maintainers; [
       dotlambda
       Luflosi
     ];
-    platforms = platforms.linux;
+    platforms = lib.platforms.linux;
     mainProgram = "megapixels";
   };
 })
