@@ -50,7 +50,6 @@ stdenv.mkDerivation (finalAttrs: {
   };
 
   nativeBuildInputs = [
-    libadwaita
     meson
     ninja
     pkg-config
@@ -62,6 +61,7 @@ stdenv.mkDerivation (finalAttrs: {
   buildInputs = [
     evince
     phoc
+    libadwaita
     libhandy
     libsecret
     libxkbcommon
@@ -116,6 +116,8 @@ stdenv.mkDerivation (finalAttrs: {
       --set GNOME_SESSION "${gnome-session}/bin/gnome-session"
     )
   '';
+
+  strictDeps = true;
 
   passthru = {
     providedSessions = [ "phosh" ];
