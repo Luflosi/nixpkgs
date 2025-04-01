@@ -1,27 +1,37 @@
-{ lib
-, buildNpmPackage
-, fetchFromGitHub
-, runCommand
-, prefetch-npm-deps
+{
+  lib,
+  buildNpmPackage,
+  fetchFromGitHub,
+  callPackage,
+  runCommand,
+  prefetch-npm-deps,
 }:
 
-buildNpmPackage rec {
+buildNpmPackage (finalAttrs: {
   pname = "postcss-cli";
-  version = "10.1.0";
+  version = "11.0.1";
 
   src = fetchFromGitHub {
     owner = "postcss";
     repo = "postcss-cli";
-    rev = version;
-    hash = "sha256-lzjgc+F/7IV6yoe44F7tGoIufRwUTtaXCd4ecDRti0Q=";
+    rev = finalAttrs.version;
+    hash = "sha256-47OklUatlbunv3FcS816nZhWlbGjeZb7Vg6891fp2Gs=";
   };
 
-  #npmDepsHash = "sha256-LBr/Gwe7bazEaUltw/5d0a257vRZq0oUGeYEZqhaMBc=";
-  npmDepsHash = "sha256-LBr/Gwe7bazEaUltw/5d0a257vRZq0oUGeYEZqhaMBc=";
+  npmDepsHash = "sha256-/4TcqfBnK8XIsTvxDaQrzOGVuRA+y3dZR3N7haDGARk=";
 
   postPatch = ''
     cp '${./package-lock.json}' 'package-lock.json'
   '';
+
+  dontNpmBuild = true;
+  dontNpmPrune = true;
+
+  passthru.tests = {
+    simple-execution = callPackage ./test.nix {
+      inherit (finalAttrs) finalPackage;
+    };
+  };
 
   meta = with lib; {
     changelog = "https://github.com/postcss/postcss-cli/blob/${src.rev}/CHANGELOG.md";
@@ -31,4 +41,4 @@ buildNpmPackage rec {
     mainProgram = "postcss";
     maintainers = with maintainers; [ Luflosi ];
   };
-}
+})
