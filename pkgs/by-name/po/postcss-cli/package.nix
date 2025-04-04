@@ -28,8 +28,8 @@ buildNpmPackage (finalAttrs: {
   dontNpmPrune = true;
 
   passthru.tests = {
-    simple-execution = callPackage ./test.nix {
-      inherit (finalAttrs) finalPackage;
+    simple-execution = callPackage ./tests/simple-execution.nix {
+      postcss-cli = finalAttrs.finalPackage;
     };
   };
 

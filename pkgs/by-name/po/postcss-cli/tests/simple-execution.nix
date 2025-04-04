@@ -2,11 +2,14 @@
   lib,
   postcss-cli,
   runCommand,
-  ...
+  autoprefixer,
 }:
 
 # TODO: use some builtin test thingies instead of manually checking the version
 runCommand "${postcss-cli.pname}-tests" { meta.timeout = 60; } ''
+  export PATH="$PATH:${autoprefixer}/bin"
+  echo "$PATH"
+  exit 1
   # get version of installed program and compare with package version
   claimed_version="$('${lib.getExe postcss-cli}' --version)"
   if [[ "$claimed_version" != "${postcss-cli.version}" ]]; then
@@ -18,6 +21,7 @@ runCommand "${postcss-cli.pname}-tests" { meta.timeout = 60; } ''
   '${lib.getExe postcss-cli}' --help > /dev/null
 
   # basic autoprefixer test
+  # TODO: use TMPDIR instead
   config_dir="$(mktemp -d)"
   clean_up() {
     rm -rf "$config_dir"
