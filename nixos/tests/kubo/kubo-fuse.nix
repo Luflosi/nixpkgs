@@ -40,7 +40,8 @@
             "echo fnord3 | su alice -l -c 'ipfs add --quieter --cid-version=1'"
         ).strip()
 
-        machine.succeed(f"diff /tmp/test.txt /ipfs/{ipfs_hash}")
+        #machine.succeed("ls -l / >&2")
+        machine.succeed(f"sudo -g ipfs diff /tmp/test.txt /ipfs/{ipfs_hash}")
 
 
     with subtest("/mfs/ FUSE mountpoint"):
@@ -70,7 +71,22 @@
             assert ipfs_hash == output, f"Expected {ipfs_hash} but got {output}"
 
 
-    with subtest("Unmounting of /ipns, /ipfs and /mfs"):
+    with subtest("Unmounting of /ipns, /ipfs and /mfs after a clean shutdown"):
+        machine.succeed("mount | grep --silent '/dev/fuse on /ipfs type fuse'")
+        machine.succeed("mount | grep --silent '/dev/fuse on /ipns type fuse'")
+        machine.succeed("mount | grep --silent '/dev/fuse on /mfs type fuse'")
+
+        machine.systemctl("stop ipfs.service")
+
+        machine.fail("mount | grep --silent '/dev/fuse on /ipfs type fuse'")
+        machine.fail("mount | grep --silent '/dev/fuse on /ipns type fuse'")
+        machine.fail("mount | grep --silent '/dev/fuse on /mfs type fuse'")
+
+        machine.systemctl("start ipfs.service")
+        machine.wait_for_unit("ipfs.service", timeout = 30)
+
+
+    with subtest("Unmounting of /ipns, /ipfs and /mfs after an unclean shutdown"):
         # Force Kubo to crash and wait for it to restart
         machine.systemctl("kill --signal=SIGKILL ipfs.service")
         machine.wait_for_unit("ipfs.service", timeout = 30)

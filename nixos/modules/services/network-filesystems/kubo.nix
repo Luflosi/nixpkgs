@@ -107,9 +107,10 @@ in
 
       enable = lib.mkEnableOption ''
         the Interplanetary File System (WARNING: may cause severe network degradation).
+        TODO: note to add the user to the group
         NOTE: after enabling this option and rebuilding your system, you need to log out
         and back in for the `IPFS_PATH` environment variable to be present in your shell.
-        Until you do that, the CLI tools won't be able to talk to the daemon by default
+        Until you do that, the CLI tools won't be able to talk to the daemon by default.
       '';
 
       package = lib.mkPackageOption pkgs "kubo" { };
@@ -238,8 +239,8 @@ in
 
             Mounts.FuseAllowOther = lib.mkOption {
               type = lib.types.bool;
-              default = true;
-              description = "Allow all users to access the FUSE mount points";
+              default = false; # TODO: true
+              description = "Set the 'FUSE allow other'-option on the mount point to allow non-root users to access the files";
             };
           };
         };
@@ -326,7 +327,7 @@ in
     ];
 
     environment.systemPackages = [ cfg.package ];
-    environment.variables.IPFS_PATH = fakeKuboRepo;
+    environment.variables.IPFS_PATH = fakeKuboRepo; # TODO: use path from /etc, find out why that is needed (find issue)
 
     # https://github.com/quic-go/quic-go/wiki/UDP-Buffer-Sizes
     boot.kernel.sysctl."net.core.rmem_max" = lib.mkDefault 7500000;
@@ -380,6 +381,10 @@ in
           # After an unclean shutdown this file may exist which will cause the config command to attempt to talk to the daemon. This will hang forever if systemd is holding our sockets open.
           rm -vf "$IPFS_PATH/api"
       ''
+      + lib.optionalString cfg.autoMount ''
+        # After an unclean shutdown the fuse mounts at cfg.settings.Mounts.IPFS, cfg.settings.Mounts.IPNS and cfg.settings.Mounts.MFS are locked
+        umount --quiet '${cfg.settings.Mounts.IPFS}' '${cfg.settings.Mounts.IPNS}' '${cfg.settings.Mounts.MFS}' || true
+      ''
       + lib.optionalString cfg.autoMigrate ''
         '${lib.getExe cfg.package}' repo migrate '--to=${cfg.package.repoVersion}' --allow-downgrade
       ''
@@ -409,10 +414,6 @@ in
           # section (redacted by `ipfs config show`), such that that section doesn't
           # change when the changes are applied. Whyyyyyy.....
           ipfs --offline config replace -
-      '';
-      postStop = lib.mkIf cfg.autoMount ''
-        # After an unclean shutdown the fuse mounts at cfg.settings.Mounts.IPFS, cfg.settings.Mounts.IPNS and cfg.settings.Mounts.MFS are locked
-        umount --quiet '${cfg.settings.Mounts.IPFS}' '${cfg.settings.Mounts.IPNS}' '${cfg.settings.Mounts.MFS}' || true
       '';
       serviceConfig = {
         ExecStart = [
