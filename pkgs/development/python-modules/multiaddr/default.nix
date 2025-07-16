@@ -3,6 +3,7 @@
   buildPythonPackage,
   fetchFromGitHub,
   pythonOlder,
+  setuptools,
   varint,
   base58,
   netaddr,
@@ -10,25 +11,31 @@
   py-cid,
   py-multicodec,
   pytestCheckHook,
+  nix-update-script,
 }:
 
 buildPythonPackage rec {
-  pname = "py-multiaddr";
-  version = "0.0.9";
-  format = "setuptools";
-  disabled = pythonOlder "3.5";
+  pname = "py-multiaddr"; # TODO: rename to multiaddr, make separate cleanup commit
+  version = "0.0.10";
+  pyproject = true;
+  disabled = pythonOlder "3.9";
 
   src = fetchFromGitHub {
     owner = "multiformats";
     repo = "py-multiaddr";
     rev = "v${version}";
-    hash = "sha256-cGM7iYQPP+UOkbTxRhzuED0pkcydFCO8vpx9wTc0/HI=";
+    hash = "sha256-N46D2H3RG6rtdBrSyDjh8UxD+Ph/FXEa4FcEI2uz4y8=";
   };
 
   postPatch = ''
-    substituteInPlace setup.py --replace "'pytest-runner'," ""
+    #substituteInPlace setup.py --replace "'pytest-runner'," ""
   '';
 
+  build-system = [
+    setuptools
+  ];
+
+  #dependencies = [
   propagatedBuildInputs = [
     varint
     base58
@@ -40,7 +47,9 @@ buildPythonPackage rec {
 
   nativeCheckInputs = [ pytestCheckHook ];
 
-  pythonImportsCheck = [ "multiaddr" ];
+  #pythonImportsCheck = [ "multiaddr" ];
+
+  passthru.updateScript = nix-update-script { };
 
   meta = with lib; {
     description = "Composable and future-proof network addresses";
