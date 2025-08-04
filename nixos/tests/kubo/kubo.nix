@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ config, lib, ... }:
 {
   name = "kubo";
   meta = with lib.maintainers; {
@@ -41,7 +41,7 @@
 
     with subtest("Generate and export key"):
         machine.succeed("su alice -l -c 'ipfs key gen test-export'")
-        machine.succeed("su alice -l -c 'ipfs key export test-export -f pem-pkcs8-cleartext -o export.pem'")
+        machine.succeed("""sudo -u ipfs "IPFS_PATH=${config.nodes.machine.services.kubo.dataDir}" ipfs key export test-export -f pem-pkcs8-cleartext -o export.pem""")
 
     machine.stop_job("ipfs")
 
