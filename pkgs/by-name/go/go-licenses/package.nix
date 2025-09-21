@@ -5,6 +5,7 @@
   go,
   installShellFiles,
   makeWrapper,
+  nix-update-script,
 }:
 
 buildGoModule rec {
@@ -43,6 +44,8 @@ buildGoModule rec {
 
   # Tests require internet connection
   doCheck = false;
+
+  passthru.updateScript = nix-update-script { };
 
   meta = {
     changelog = "https://github.com/google/go-licenses/releases/tag/v${version}";
