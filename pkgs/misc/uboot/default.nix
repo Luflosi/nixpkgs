@@ -151,12 +151,16 @@ let
             homepage = "https://www.denx.de/wiki/U-Boot/";
             description = "Boot loader for embedded systems";
             license = licenses.gpl2Plus;
-            maintainers = with maintainers; [
-              dezgeg
-              lopsided98
-            ];
           }
-          // extraMeta;
+          // extraMeta
+          // {
+            maintainers =
+              (extraMeta.maintainers or [ ])
+              ++ (with maintainers; [
+                dezgeg
+                lopsided98
+              ]);
+          };
       }
       // removeAttrs args [
         "extraMeta"
@@ -516,6 +520,11 @@ in
       "u-boot-rockchip.bin"
       "u-boot-rockchip-spi.bin"
     ];
+    extraMeta = {
+      maintainers = with lib.maintainers; [
+        Luflosi
+      ];
+    };
   };
 
   ubootOrangePiPc = buildUBoot {
@@ -553,6 +562,7 @@ in
     # But no extra support seems to be in TF-A.
     BL31 = "${armTrustedFirmwareAllwinnerH616}/bl31.bin";
     filesToInstall = [ "u-boot-sunxi-with-spl.bin" ];
+    # Luflosi
   };
 
   ubootOrangePi3 = buildUBoot {
@@ -709,6 +719,7 @@ in
     defconfig = "rpi_3_defconfig";
     extraMeta.platforms = [ "aarch64-linux" ];
     filesToInstall = [ "u-boot.bin" ];
+    # Luflosi
   };
 
   ubootRaspberryPi4_32bit = buildUBoot {
@@ -721,6 +732,7 @@ in
     defconfig = "rpi_4_defconfig";
     extraMeta.platforms = [ "aarch64-linux" ];
     filesToInstall = [ "u-boot.bin" ];
+    # Luflosi
   };
 
   ubootRaspberryPiZero = buildUBoot {
