@@ -228,6 +228,7 @@ in
     filesToInstall = [ "u-boot-sunxi-with-spl.bin" ];
   };
 
+  # TODO: rename to ubootAm335xEVM
   ubootAmx335xEVM = buildUBoot {
     defconfig = "am335x_evm_defconfig";
     extraMeta = {
@@ -468,6 +469,7 @@ in
     filesToInstall = [ "u-boot-dtb.bin" ];
   };
 
+  # TODO: rename to ubootA64Olinuxino
   ubootOlimexA64Olinuxino = buildUBoot {
     defconfig = "a64-olinuxino-emmc_defconfig";
     extraMeta.platforms = [ "aarch64-linux" ];
@@ -476,6 +478,7 @@ in
     filesToInstall = [ "u-boot-sunxi-with-spl.bin" ];
   };
 
+  # TODO: rename to ubootTeresI
   ubootOlimexA64Teres1 = buildUBoot {
     defconfig = "teres_i_defconfig";
     extraMeta.platforms = [ "aarch64-linux" ];
@@ -530,6 +533,7 @@ in
     filesToInstall = [ "u-boot-sunxi-with-spl.bin" ];
   };
 
+  # TODO: rename to ubootOrangePiZeroPlus2
   ubootOrangePiZeroPlus2H5 = buildUBoot {
     defconfig = "orangepi_zero_plus2_defconfig";
     extraMeta.platforms = [ "aarch64-linux" ];
@@ -588,6 +592,7 @@ in
     filesToInstall = [ "u-boot-sunxi-with-spl.bin" ];
   };
 
+  # TODO: rename to ubootPineA64
   ubootPine64 = buildUBoot {
     defconfig = "pine64_plus_defconfig";
     extraMeta.platforms = [ "aarch64-linux" ];
@@ -729,6 +734,7 @@ in
     filesToInstall = [ "u-boot.bin" ];
   };
 
+  # TODO: rename to ubootRaspberryPiZeroW
   ubootRaspberryPiZero = buildUBoot {
     defconfig = "rpi_0_w_defconfig";
     extraMeta.platforms = [ "armv6l-linux" ];
@@ -745,6 +751,7 @@ in
     ];
   };
 
+  # TODO: rename to ubootRock5B
   ubootRock5ModelB = buildUBoot {
     defconfig = "rock5b-rk3588_defconfig";
     extraMeta.platforms = [ "aarch64-linux" ];
