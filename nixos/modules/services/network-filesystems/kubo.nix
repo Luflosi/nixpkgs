@@ -240,6 +240,7 @@ in
             Mounts.FuseAllowOther = lib.mkOption {
               type = lib.types.bool;
               default = false; # TODO: true
+              # TODO: check that this is true because I think that not even root can access the files, only the ipfs user
               description = "Set the 'FUSE allow other'-option on the mount point to allow non-root users to access the files";
             };
           };
