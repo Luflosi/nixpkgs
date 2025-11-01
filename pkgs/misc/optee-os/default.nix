@@ -2,6 +2,7 @@
   dtc,
   fetchFromGitHub,
   lib,
+  nixosTests,
   pkgsBuildBuild,
   stdenv,
 }:
@@ -122,5 +123,8 @@ in
     platform = "vexpress";
     extraMakeFlags = [ "PLATFORM_FLAVOR=qemu_armv8a" ];
     extraMeta.platforms = [ "aarch64-linux" ];
+    passthru.tests = {
+      inherit (nixosTests) optee;
+    };
   };
 }
