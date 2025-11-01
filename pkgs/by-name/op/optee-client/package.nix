@@ -3,6 +3,7 @@
   isNixOS ? true,
   lib,
   libuuid,
+  nixosTests,
   pkg-config,
   stdenv,
   which,
@@ -56,6 +57,10 @@ stdenv.mkDerivation (finalAttrs: {
     mv "$out/lib" "$lib"
     mv "$out/include" "$dev"
   '';
+
+  passthru.tests = {
+    inherit (nixosTests) optee;
+  };
 
   meta = {
     description = "Normal world client for OPTEE OS";
