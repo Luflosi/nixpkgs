@@ -2,6 +2,7 @@
   lib,
   buildPythonPackage,
   fetchFromGitHub,
+  fetchpatch2,
   replaceVars,
   isPyPy,
   python,
@@ -13,6 +14,7 @@
   cairo,
   harfbuzz,
   icu,
+  libavif,
   libjpeg,
   libpng,
   libtiff,
@@ -47,6 +49,27 @@ buildPythonPackage rec {
     (replaceVars ./find-libmapnik.patch {
       libmapnik = "${mapnik}/lib";
     })
+
+    (fetchpatch2 {
+      name = "Don't use deprecated distutils module.";
+      url = "https://github.com/mapnik/python-mapnik/pull/267/commits/47102c3d5ea6fa74f663f985e5b1e81bec78a471.patch?full_index=1";
+      hash = "sha256-5GEtGSmAbji/PXxZ70UXHPuwZXhmodcqaDlF97ccRWE=";
+    })
+    # (fetchpatch2 {
+    #   name = "Use pkg-config instead of mapnik-config.";
+    #   url = "https://github.com/mapnik/python-mapnik/pull/274/commits/bf00cf90fe0df02bd97d6f7e29fc66d19a6628a5.patch?full_index=1";
+    #   hash = "sha256-6aJFfRM7yiAZRJSgc7jjt1MT7/VAgPum+dA3om8JaVA=";
+    # })
+    (fetchpatch2 {
+      name = "Don't require dependencies to be installed when clean target is executed.";
+      url = "https://github.com/mapnik/python-mapnik/pull/275/commits/91a7da1faa21f782fa548bd1ea1e5e5145e042f7.patch?full_index=1";
+      hash = "sha256-wjHclhFUUSnZefUXZ0qCDgldlfRoYQ8b4DdLU6RAnC8=";
+    })
+    (fetchpatch2 {
+      name = "Fix for mapnik 4.0.0 compatiblity";
+      url = "https://src.fedoraproject.org/rpms/python-mapnik/raw/5d95ad2522ad4017c5905ef3f451ca7105bdc990/f/python-mapnik-mapnik4.patch";
+      hash = "sha256-qRILvjME+HH9Xk48OM8AGbtGWaLfBWBS5twoZ0I2+EM=";
+    })
   ];
 
   stdenv = python.stdenv;
@@ -65,6 +88,7 @@ buildPythonPackage rec {
     cairo
     harfbuzz
     icu
+    libavif
     libjpeg
     libpng
     libtiff
@@ -130,6 +154,5 @@ buildPythonPackage rec {
     homepage = "https://mapnik.org";
     license = lib.licenses.lgpl21Plus;
     teams = [ lib.teams.geospatial ];
-    broken = true;
   };
 }
