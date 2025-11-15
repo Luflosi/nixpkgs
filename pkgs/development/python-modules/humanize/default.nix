@@ -21,7 +21,7 @@ buildPythonPackage rec {
 
   src = builtins.fetchGit {
     url = "/home/u/Dokumente/repos/humanize";
-    rev = "a0de93a693c031a6b9496112573386fe3420057f";
+    rev = "e95fe87e80f508456e86fd98d7fd58ea7db86ed6";
     ref = "tmp";
   };
 
