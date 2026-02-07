@@ -12,20 +12,23 @@
   python3,
   optipng,
   utf8cpp,
+  runCommand,
+  jq,
   nix-update-script,
 }:
 let
   # https://codeberg.org/comaps/comaps/src/branch/main/data/countries.txt
-  mapRev = 250906;
+  # TODO: find a way to change this (and the hashes) with the update script
+  mapRev = 260122;
 
   worldMap = fetchurl {
     url = "https://cdn-fi-1.comaps.app/maps/${toString mapRev}/World.mwm";
-    hash = "sha256-0LjCDVk3vShmn+yHc/SvfJzrj170pO52CqbdKWqTsI4=";
+    hash = "sha256-RVItD7/EYJH7RP+Z8Uqvhn2qHqZ0ziyJmOmfyEWiVMU=";
   };
 
   worldCoasts = fetchurl {
     url = "https://cdn-fi-1.comaps.app/maps/${toString mapRev}/WorldCoasts.mwm";
-    hash = "sha256-2BP6ET8DM3v0KMlzYx+lS0l26WSONQpb4fCMri8Aj2o=";
+    hash = "sha256-gbC5NKoTU2z1Waaceebqn1PSYvw9rx+gQ5e/xfMrGrs=";
   };
 
   pythonEnv = python3.withPackages (
@@ -36,18 +39,17 @@ let
 in
 organicmaps.overrideAttrs (oldAttrs: rec {
   pname = "comaps";
-  version = "2025.11.07-2";
+  version = "2026.01.29-2";
 
   src = fetchFromCodeberg {
     owner = "comaps";
     repo = "comaps";
     tag = "v${version}";
-    hash = "sha256-m1YOA24Avoia6YMXKcsuCdPwzxdn7Qc3kZLXGsWjTbs=";
+    hash = "sha256-VZKZVFE/1pPrDMFb4GnKQ0hMkJKasWk8Rt+H2b/NQTs=";
     fetchSubmodules = true;
   };
 
   patches = [
-    ./remove-lto.patch
     ./use-vendored-protobuf.patch
 
     # Include missing editor_tests_support.
@@ -59,7 +61,7 @@ organicmaps.overrideAttrs (oldAttrs: rec {
     substituteInPlace configure.sh \
       --replace-fail "git submodule update --init --recursive --depth 1" ""
 
-    patchShebangs tools/unix/generate_categories.sh
+    patchShebangs tools/unix/generate_categories.sh tools/unix/generate_desktop_ui_strings.sh tools/python/generate_desktop_ui_strings.py
     substituteInPlace tools/python/categories/json_to_txt.py \
       --replace-fail "/usr/bin/env python3" "${pythonEnv.interpreter}"
   '';
@@ -100,10 +102,21 @@ organicmaps.overrideAttrs (oldAttrs: rec {
     ln -s $out/bin/CoMaps $out/bin/comaps
   '';
 
+  passthru.tests.check-map-data-version = runCommand "comaps-check-map-data-version" { } ''
+    declared_map_version='${toString mapRev}'
+    actual_map_version="$('${lib.getExe jq}' .v < '${src}/data/countries.txt')"
+    if [ "$declared_map_version" != "$actual_map_version" ]; then
+      echo "mapRev is not set correctly. It should be $actual_map_version but is $declared_map_version."
+      exit 1
+    fi
+    touch "$out"
+  '';
+
   passthru.updateScript = nix-update-script {
     extraArgs = [
       "-vr"
-      "v(.*)"
+      # Don't match tags like v2026.01.29-2-Linux
+      "v([0-9]{4}\\.[0-9]{2}\\.[0-9]{2}-[0-9]*)"
     ];
   };
 
