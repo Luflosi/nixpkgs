@@ -17,13 +17,13 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "osrm-backend";
-  version = "6.0.0";
+  version = "6.0.0-unstable-2026-03-06";
 
   src = fetchFromGitHub {
     owner = "Project-OSRM";
     repo = "osrm-backend";
-    tag = "V${finalAttrs.version}";
-    hash = "sha256-R2Sx+DbT6gROI8X1fkxqOGbMqgmsnNiw2rUX6gSZuTs=";
+    rev = "314c566cd63da80b2a9ced6a71bbb36610113fb9";
+    hash = "sha256-hOGBmPFPY66ikAoeL0/sqMhNkXfTqSqTpzV6PPy2ouU=";
   };
 
   nativeBuildInputs = [
@@ -42,12 +42,12 @@ stdenv.mkDerivation (finalAttrs: {
     expat
   ];
 
-  env.NIX_CFLAGS_COMPILE = toString [
+  # env.NIX_CFLAGS_COMPILE = toString [
     # Needed with GCC 12
-    "-Wno-error=uninitialized"
+    # "-Wno-error=uninitialized"
     # Needed with GCC 14
-    "-Wno-error=maybe-uninitialized"
-  ];
+    # "-Wno-error=maybe-uninitialized"
+  # ];
 
   postInstall = ''
     mkdir -p $out/share/osrm-backend
