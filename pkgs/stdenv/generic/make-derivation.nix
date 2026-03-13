@@ -67,7 +67,7 @@ let
     inherit lib config;
     # Nix itself uses the `system` field of a derivation to decide where
     # to build it. This is a bit confusing for cross compilation.
-    inherit (stdenv) hostPlatform;
+    inherit (stdenv) hostPlatform buildPlatform;
   };
 
   # Based off lib.makeExtensible, with modifications:

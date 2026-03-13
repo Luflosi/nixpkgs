@@ -5,6 +5,7 @@
   lib,
   config,
   hostPlatform,
+  buildPlatform,
 }:
 
 let
@@ -133,7 +134,19 @@ let
   hasDeniedBroken =
     attrs: (attrs.meta.broken or false) && !allowBroken && !allowBrokenPredicate attrs;
 
-  hasUnsupportedPlatform = pkg: !(availableOn hostPlatform pkg);
+  hasUnsupportedPlatform = pkg:
+  let
+    availableOnHostPlatform = availableOn hostPlatform pkg;
+    availableOnBuildPlatform = availableOn buildPlatform pkg;
+    isCross = hostPlatform != buildPlatform;
+    available = if !isCross
+    then
+      availableOnHostPlatform
+    else
+      availableOnHostPlatform || availableOnBuildPlatform
+    ;
+  in
+    !available;
 
   isMarkedInsecure = attrs: (attrs.meta.knownVulnerabilities or [ ]) != [ ];
 

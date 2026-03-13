@@ -1,11 +1,12 @@
 {
   lib,
-  stdenv,
+  # stdenv,
   fetchFromGitHub,
   pkgsCross,
 }:
 
-stdenv.mkDerivation (finalAttrs: {
+# stdenvNoCC.mkDerivation (finalAttrs: {
+pkgsCross.avr.stdenv.mkDerivation (finalAttrs: {
   pname = "nitrokey-trng-rs232-firmware";
   version = "1.0.0";
 
@@ -16,7 +17,7 @@ stdenv.mkDerivation (finalAttrs: {
     hash = "sha256-vY/9KAGB6lTkkjW9zUiHA3wD2d35cEBVBTr12bHCy4k=";
   };
 
-  nativeBuildInputs = [ pkgsCross.avr.stdenv.cc ];
+  # nativeBuildInputs = [ pkgsCross.avr.stdenv.cc ];
 
   sourceRoot = "${finalAttrs.src.name}/src";
 
@@ -40,6 +41,7 @@ stdenv.mkDerivation (finalAttrs: {
       imadnyc
       kiike
     ];
-    platforms = lib.platforms.linux;
+    # platforms = lib.platforms.linux;
+    platforms = ["asdlfkhagskdf"];
   };
 })
