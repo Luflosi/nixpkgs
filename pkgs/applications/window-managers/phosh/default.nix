@@ -40,6 +40,7 @@
   nixosTests,
   gmobile,
   appstream,
+  qrcodegencpp,
 }:
 
 let
@@ -58,12 +59,15 @@ let
     domain = "gitlab.gnome.org";
     owner = "GNOME";
     repo = "libgnome-volume-control";
+    # rev = "d2442f455844e5292cb4a74ffc66ecc8d7595a9f";
+    # hash = "sha256-10n441b7m/mvQRdrmEsxGxqjKUWzjGvnzJy256NZN5s=";
     rev = "5f9768a2eac29c1ed56f1fbb449a77a3523683b6";
     hash = "sha256-gdgTnxzH8BeYQAsvv++Yq/8wHi7ISk2LTBfU8hk12NM=";
   };
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "phosh";
+  # version = "0.53.1";
   version = "0.51.0";
 
   src = fetchFromGitLab {
@@ -73,6 +77,9 @@ stdenv.mkDerivation (finalAttrs: {
     repo = "phosh";
     tag = "v${finalAttrs.version}";
     hash = "sha256-bM1eKa5/aBjAHOFYyqjs6pLmr3R/WoK3590yGiLVNM4=";
+    # hash = "sha256-LjKd5iithyXNhcEjVzQ1Hq1TLNEgzxIgvzl1GQS2PB4=";
+    # Workaround for https://github.com/NixOS/nixpkgs/issues/485701
+    # forceFetchGit = true;
   };
 
   nativeBuildInputs = [
@@ -111,6 +118,7 @@ stdenv.mkDerivation (finalAttrs: {
     wayland
     feedbackd
     appstream
+    # qrcodegencpp
   ];
 
   nativeCheckInputs = [
@@ -119,6 +127,7 @@ stdenv.mkDerivation (finalAttrs: {
   ];
 
   # Temporarily disabled - Test is broken (SIGABRT)
+  # doCheck = true;
   doCheck = false;
 
   postPatch = ''
