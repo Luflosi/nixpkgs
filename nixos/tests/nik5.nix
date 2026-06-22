@@ -4,10 +4,10 @@
 { lib, pkgs, ... }:
 let
   # Fetch a tiny example region
-  andorra = pkgs.fetchurl {
+  monaco = pkgs.fetchurl {
     # The OpenStreetMap data from the first of January seems to be kept for at least 10 years
-    url = "https://download.geofabrik.de/europe/andorra-240101.osm.pbf";
-    hash = "sha256-9RylVK1C28e9qnc8Lu1VGcxS3lNlmjPTWcWvJJlmAf4=";
+    url = "https://download.geofabrik.de/europe/monaco-260101.osm.pbf";
+    hash = "sha256-LA3r12dsDQ2A7FNCUcsASmeXRB0UUSy4PQH+GtgTY78=";
   };
 in
 {
@@ -55,13 +55,13 @@ in
       machine.succeed("chown osmuser /osm >&2")
 
       machine.succeed("sudo -u osmuser '${pkgs.openstreetmap-carto.get_external_data}/bin/get-external-data.py' --config '${pkgs.openstreetmap-carto.get_external_data}/external-data.yml' --data '/osm/get-external-data/'")
-      machine.succeed("sudo -u osmuser osm2pgsql --output=flex --style='${pkgs.openstreetmap-carto}/openstreetmap-carto-flex.lua' --database=gis --create '${andorra}'")
+      machine.succeed("sudo -u osmuser osm2pgsql --output=flex --style='${pkgs.openstreetmap-carto}/openstreetmap-carto-flex.lua' --database=gis --create '${monaco}'")
       machine.succeed("sudo -u osmuser psql -d gis -f '${pkgs.openstreetmap-carto}/indexes.sql'")
       machine.succeed("sudo -u osmuser psql -d gis -f '${pkgs.openstreetmap-carto}/functions.sql'")
 
     with subtest("Execute nik5"):
-      machine.succeed("sudo -u osmuser nik5 -z 17 -c 1.525828,42.506650 --ppi 300 -a 4 '${pkgs.openstreetmap-carto}/mapnik.xml' /tmp/map.png >&2")
-      machine.copy_from_vm("/tmp/map.png")
+      machine.succeed("sudo -u osmuser nik5 --url 'https://www.openstreetmap.org/#map=17/43.731842/7.423748' --ppi 300 -a 4 '${pkgs.openstreetmap-carto}/mapnik.xml' /tmp/map.png >&2")
+      machine.copy_from_machine("/tmp/map.png")
       import os
       image_size = os.stat(machine.out_dir / "map.png").st_size
       assert image_size >= 2 * 1024 * 1024, f"The rendered map image was too small ({image_size} bytes). This indicates, that the map was not rendered correctly."

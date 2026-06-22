@@ -6,83 +6,50 @@
   cmake,
   pkg-config,
   mapnik,
-  cairo,
-  boost,
   expat,
   libxdmcp,
-  icu,
-  harfbuzz,
-  libxml2,
-  libjpeg,
   libtiff,
-  libwebp,
-  proj,
+  # gd,
+  vips,
   libsysprof-capture,
   pcre2,
+  icu,
 }:
 
-stdenv.mkDerivation {
+stdenv.mkDerivation (finalAttrs: {
   pname = "nik5";
-  version = "0-unstable-2025-12-29";
+  version = "2.0";
 
   src = fetchFromGitea {
     domain = "codeberg.org";
     owner = "Geofabrik";
     repo = "Nik5";
-    rev = "0bb20a2bfde429f85f646d6f24c630ed835133aa1af7da4a6db4fa43b31c7455";
-    hash = "sha256-ZytBcRga+a0BQXGCCs0Q1RkQp8Rr1qiiFjIPEhXvhGs=";
+    tag = "v${finalAttrs.version}";
+    hash = "sha256-JHM6EfbpNvoOW/ExPp8oYmV6VgN08Hiej6aHFUijftU=";
   };
-
-  # postPatch = ''
-  #   substituteInPlace tests/include/utils.hpp --replace-fail \
-  #     '#include <mapnik/box2d.hpp>' \
-  #     '#include <mapnik/geometry/box2d.hpp>'
-  # '';
 
   nativeBuildInputs = [
     cmake
     pkg-config
-    # mapnik
-    # boost
   ];
 
   buildInputs = [
     mapnik
-    # cairo
     expat
-    # boost
-    # TODO: figure out, why we need to add the dependencies of mapnik here
-    libxdmcp
-    # icu
-    # harfbuzz
-    # libxml2
-    # libjpeg
-    # libtiff
-    # libwebp
-    # proj
+    # libxdmcp
     libsysprof-capture
-    pcre2.dev
-  ] ++ mapnik.buildInputs ++ libtiff.buildInputs;
-
-  # nativeCheckInputs = [
-  #   mapnik
-  # ];
-  # checkInputs = [
-  #   mapnik
-  # ];
-  # propagatedBuildInputs = [
-  #   mapnik
-  # ];
-
-  cmakeFlags = [
-    (lib.cmakeBool "BUILD_TESTS" false)
-  ];
+    # pcre2.dev
+    # libtiff
+    vips
+  ]
+  ++ mapnik.buildInputs; # ++ libtiff.buildInputs;
 
   passthru.tests = {
     inherit (nixosTests) nik5;
   };
 
-  strictDeps = true;
+  # strictDeps = true;
+  strictDeps = false;
 
   meta = {
     description = "Mapnik to image export, C++ port of https://github.com/Zverik/Nik4";
@@ -94,4 +61,4 @@ stdenv.mkDerivation {
     mainProgram = "nik5";
     platforms = lib.platforms.linux;
   };
-}
+})
