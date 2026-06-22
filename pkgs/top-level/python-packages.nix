@@ -9423,6 +9423,8 @@ self: super: with self; {
 
   lxml-html-clean = callPackage ../development/python-modules/lxml-html-clean { };
 
+  lxst = callPackage ../development/python-modules/lxst { };
+
   lyricwikia = callPackage ../development/python-modules/lyricwikia { };
 
   lz4 = callPackage ../development/python-modules/lz4 { };
@@ -13544,6 +13546,8 @@ self: super: with self; {
 
   pycocotools = callPackage ../development/python-modules/pycocotools { };
 
+  pycodec2 = callPackage ../development/python-modules/pycodec2 { };
+
   pycodestyle = callPackage ../development/python-modules/pycodestyle { };
 
   pycognito = callPackage ../development/python-modules/pycognito { };
@@ -17039,6 +17043,8 @@ self: super: with self; {
   rnginline = callPackage ../development/python-modules/rnginline { };
 
   rns = callPackage ../development/python-modules/rns { };
+
+  rns-full = callPackage ../development/python-modules/rns-full { };
 
   roadlib = callPackage ../development/python-modules/roadlib { };
 
@@ -21663,6 +21669,8 @@ self: super: with self; {
   zammad-py = callPackage ../development/python-modules/zammad-py { };
 
   zarr = callPackage ../development/python-modules/zarr { };
+
+  z-base-32 = callPackage ../development/python-modules/z-base-32 { };
 
   zc-buildout = callPackage ../development/python-modules/zc-buildout { };
 

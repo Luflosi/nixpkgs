@@ -10,18 +10,20 @@
   replaceVars,
   setuptools,
   versionCheckHook,
+  lxmf,
+  withLxmf ? false,
 }:
 
 buildPythonPackage (finalAttrs: {
-  pname = "rns";
-  version = "1.2.0";
+  pname = "rns" + (lib.optionalString withLxmf "-full");
+  version = "1.2.5";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "markqvist";
     repo = "Reticulum";
     tag = finalAttrs.version;
-    hash = "sha256-DsEE+KRR4INC6kR39VCWrhMgEHNPexrQABYea5OSntI=";
+    hash = "sha256-FEpQiq6pnFGCMEGOikkf8QFRVPhlTf0X40foqCBfGpU=";
   };
 
   patches = [
@@ -37,6 +39,8 @@ buildPythonPackage (finalAttrs: {
     cryptography
     netifaces
     pyserial
+  ] ++ lib.optionals withLxmf [
+    lxmf
   ];
 
   pythonImportsCheck = [ "RNS" ];
