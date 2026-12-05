@@ -44,6 +44,7 @@
   gobject-introspection,
   docutils,
   gi-docgen,
+  kbd,
 }:
 
 let
@@ -138,6 +139,11 @@ stdenv.mkDerivation (finalAttrs: {
   postPatch = ''
     ln -s ${libcall-ui} subprojects/libcall-ui
     ln -s ${gvc} subprojects/gvc
+
+    substituteInPlace data/phosh.service \
+      --replace-fail 'ExecStartPost=+chvt 7' 'ExecStartPost=+${lib.getExe' kbd "chvt"} 1' \
+      --replace-fail 'TTYPath=/dev/tty7' 'TTYPath=/dev/tty1' \
+      --replace-fail 'UtmpIdentifier=tty7' 'UtmpIdentifier=tty1'
   '';
 
   mesonFlags = [
@@ -166,6 +172,10 @@ stdenv.mkDerivation (finalAttrs: {
       --prefix XDG_DATA_DIRS : "${glib.getSchemaDataDirPath gnome-shell}"
       --set GNOME_SESSION "${gnome-session}/bin/gnome-session"
     )
+  '';
+
+  postInstall = ''
+    install --mode=444 -D ../data/phosh.service "$out/lib/systemd/system/phosh.service"
   '';
 
   passthru = {

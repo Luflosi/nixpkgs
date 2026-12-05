@@ -169,48 +169,12 @@ in
 
   config = lib.mkIf cfg.enable {
     services.displayManager.enable = true;
-    # Inspired by https://gitlab.gnome.org/World/Phosh/phosh/-/blob/main/data/phosh.service
-    # Parts taken from nixos/modules/services/wayland/cage.nix
     systemd.services.phosh = {
       wantedBy = [ "graphical.target" ];
-      after = [ "getty@tty1.service" ];
-      conflicts = [ "getty@tty1.service" ];
       serviceConfig = {
-        ExecStart = "${cfg.package}/bin/phosh-session";
+        ExecStart = [ "" ''${lib.getExe' pkgs.libcap "capsh"} --noamb -- -c "exec ${cfg.package}/bin/phosh-session"''];
         User = cfg.user;
         Group = cfg.group;
-        PAMName = "login";
-        WorkingDirectory = "~";
-        Restart = "always";
-
-        TTYPath = "/dev/tty1";
-        TTYReset = "yes";
-        TTYVHangup = "yes";
-        TTYVTDisallocate = "yes";
-
-        # Fail to start if not controlling the tty.
-        StandardInput = "tty-fail";
-        StandardOutput = "journal";
-        StandardError = "journal";
-
-        # Log this user with utmp, letting it show up with commands 'w' and 'who'.
-        UtmpIdentifier = "tty1";
-        UtmpMode = "user";
-      };
-      environment = {
-        # We are running without a display manager, so need to provide
-        # a value for XDG_CURRENT_DESKTOP.
-        #
-        # Among other things, this variable influences:
-        #  - visibility of desktop entries with "OnlyShowIn=Phosh;"
-        #    https://specifications.freedesktop.org/desktop-entry-spec/desktop-entry-spec-1.5.html#key-onlyshowin
-        #  - the chosen xdg-desktop-portal configuration.
-        #    https://flatpak.github.io/xdg-desktop-portal/docs/portals.conf.html
-        XDG_CURRENT_DESKTOP = "Phosh:GNOME";
-        # pam_systemd uses these to identify the session in logind.
-        # https://www.freedesktop.org/software/systemd/man/latest/pam_systemd.html#desktop=
-        XDG_SESSION_DESKTOP = "phosh";
-        XDG_SESSION_TYPE = "wayland";
       };
     };
 
